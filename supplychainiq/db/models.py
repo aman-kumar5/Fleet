@@ -13,7 +13,36 @@ class DatasetRecord(Base):
     version: Mapped[str] = mapped_column(String(80), primary_key=True)
     snapshot_date: Mapped[date] = mapped_column(Date)
     source_hashes: Mapped[dict] = mapped_column(JSON)
+    details: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+class DatasetArtifact(Base):
+    """Preserved generated rows, with typed projections for supported queries."""
+    __tablename__ = "dataset_artifact_rows"
+    __table_args__ = {"schema": "governance"}
+    dataset_version: Mapped[str] = mapped_column(ForeignKey("governance.dataset_registry.version"), primary_key=True)
+    table_name: Mapped[str] = mapped_column(String(80), primary_key=True)
+    row_number: Mapped[int] = mapped_column(Integer, primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class SimulationRun(Base):
+    __tablename__ = "scenario_runs"
+    __table_args__ = {"schema": "simulation"}
+    run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    configuration: Mapped[dict] = mapped_column(JSON)
+    source_hashes: Mapped[dict] = mapped_column(JSON)
+    results: Mapped[dict] = mapped_column(JSON)
+
+
+class AssistantSession(Base):
+    __tablename__ = "sessions"
+    __table_args__ = {"schema": "assistant"}
+    session_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    turns: Mapped[list] = mapped_column(JSON, default=list)
 
 
 class Material(Base):

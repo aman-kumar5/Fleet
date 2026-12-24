@@ -1,0 +1,140 @@
+import { lazy, Suspense, useMemo, useState } from "react"
+import { Link, useSearchParams } from "react-router"
+import { useQuery } from "@tanstack/react-query"
+import { ArrowRight, Filter, SlidersHorizontal } from "lucide-react"
+import { useDataset } from "../layout"
+import { navigation } from "../navigation"
+import { allRows, api, format, params, type Row } from "../lib/api"
+import { Button, Empty, ErrorState, Loading, Panel, Provenance, Sheet } from "../components/ui"
+import { DataTable, DetailFields, Status, type Column } from "../components/data"
+import { CategoryChart, CoverChart } from "../components/charts"
+const LaneMap = lazy(() => import("../components/lanemap").then(module => ({ default: module.LaneMap })))
+import { PageHeader } from "./dashboard"
+
+type Definition = { endpoint: string; id: string; fields: [string, string][]; category: string; basis: string }
+const definitions: Record<string, Definition> = {
+  suppliers: { endpoint: "/suppliers", id: "supplier_id", fields: [["name","Supplier"],["supplier_id","Supplier ID"],["listed_materials","Listed materials"],["on_time_pct","On time (%)"],["rejected_pct","Rejected (%)"],["qualification_status","Qualification"]], category: "qualification_status", basis: "A listed relationship does not establish qualification. Performance reflects synthetic receipt evidence." },
+  materials: { endpoint: "/materials", id: "material_id", fields: [["description","Material"],["material_id","ID"],["category","Category"],["available_kg","Available (kg)"],["days_of_cover","Cover (days)"],["dependency_status","Dependency"]], category: "dependency_status", basis: "Dependency counts listed sources. Qualified sourcing options remain unknown." },
+  inventory: { endpoint: "/inventory", id: "material_id", fields: [["description","Material"],["material_id","ID"],["on_hand_kg","On hand (kg)"],["reserved_kg","Reserved (kg)"],["days_of_cover","Cover (days)"],["cover_state","Status"]], category: "cover_state", basis: "Available = on-hand − reserved. Cover uses the selected calendar-day demand window. Historical inbound is unverified." },
+  procurement: { endpoint: "/procurement", id: "po_id", fields: [["po_id","Purchase order"],["material_id","Material"],["supplier_id","Supplier"],["ordered_kg","Ordered (kg)"],["order_date","Order date"],["status","Status"]], category: "status", basis: "Recommendations require compatible, qualified sources and feasible quantities. Human approval is required." },
+  quality: { endpoint: "/quality/inspections", id: "inspection_id", fields: [["inspection_id","Inspection"],["material_id","Material"],["supplier_id","Supplier"],["inspected_kg","Inspected (kg)"],["rejected_kg","Rejected (kg)"],["result","Result"]], category: "result", basis: "Quality metrics use recorded synthetic inspections and linked receipt quantities." },
+  fleet: { endpoint: "/fleet", id: "vehicle_id", fields: [["vehicle_id","Vehicle"],["vehicle_type","Class"],["capacity_kg","Capacity (kg)"],["trip_count","Trips"],["utilization_pct","Utilization (%)"],["ownership","Ownership"]], category: "vehicle_type", basis: "Utilization is total recorded load divided by total trip capacity. Availability reflects recorded trips." },
+  routes: { endpoint: "/routes", id: "route_id", fields: [["route_id","Lane"],["supplier_id","Supplier"],["origin_location_id","Origin"],["destination_location_id","Destination"],["est_road_km","Distance (km)"],["distance_method","Method"]], category: "distance_method", basis: "Distances are simulated estimates. Single-load assignments use historical cost per loaded kilometre." },
+  shipments: { endpoint: "/shipments", id: "shipment_id", fields: [["shipment_id","Shipment"],["po_line_id","PO line"],["qty_kg","Quantity (kg)"],["dispatch_date","Dispatch"],["planned_arrival_date","Planned arrival"],["status","Status"]], category: "status", basis: "Shipment timelines use recorded events. Positions are not live GPS locations." },
+  disruptions: { endpoint: "/disruptions", id: "event_id", fields: [["event_id","Signal"],["event_type","Type"],["material_id","Material"],["supplier_id","Supplier"],["status","Status"],["basis","Evidence basis"]], category: "event_type", basis: "Source events and derived cover signals have distinct provenance. Low cover uses a prototype 10-day threshold." },
+}
+const statusKeys = new Set(["status", "cover_state", "dependency_status", "qualification_status", "result"])
+
+function RecordEvidence({ kind, row }: { kind: string; row: Row }) {
+  const { version } = useDataset()
+  const id = String(row[definitions[kind].id])
+  const suffix = params({ dataset_version: version })
+  const paths: Record<string, string> = {
+    suppliers: "/suppliers/" + id + "/score", materials: "/materials/" + id + "/suppliers",
+    shipments: "/shipments/" + id + "/events",
+  }
+  const result = useQuery({ queryKey: ["record-evidence", kind, id, version], enabled: !!paths[kind],
+    queryFn: () => api<Row>(paths[kind] + suffix) })
+  if (!paths[kind]) return null
+  return <div className="detail-extra">
+    <h3>{kind === "suppliers" ? "Score evidence" : kind === "materials" ? "Listed sources" : "Event timeline"}</h3>
+    {result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} retry={() => result.refetch()} /> :
+      <DetailFields row={result.data} />}
+    {kind === "materials" && <Button asChild variant="outline"><Link to={"/demand?material=" + id}>Review demand <ArrowRight size={15} /></Link></Button>}
+    {kind === "suppliers" && <Provenance value="DERIVED" />}
+  </div>
+}
+
+function ScenarioCalculator({ kind, rows }: { kind: string; rows: Row[] }) {
+  const { version } = useDataset()
+  const [id, setId] = useState(String(rows[0]?.[kind === "routes" ? "route_id" : "material_id"] ?? ""))
+  const [quantity, setQuantity] = useState("1000")
+  const [days, setDays] = useState("30")
+  const [date, setDate] = useState("2026-12-23")
+  const [request, setRequest] = useState<string | null>(null)
+  const result = useQuery({ queryKey: ["calculator", kind, version, request], enabled: !!request,
+    queryFn: () => api<Row>((kind === "routes" ? "/routes/optimization" : "/procurement/recommendations") + request) })
+  return <Panel title={kind === "routes" ? "Compare lane assignments" : "Review sourcing feasibility"}
+    subtitle="Prototype calculation · Human review required" className="calculator-panel">
+    <form className="form-grid" onSubmit={e => { e.preventDefault(); setRequest(params(kind === "routes"
+      ? { dataset_version: version, route_id: id, shipment_kg: Number(quantity), departure_date: date }
+      : { dataset_version: version, material_id: id, required_kg: Number(quantity), deadline_days: Number(days) })) }}>
+      <label>{kind === "routes" ? "Lane" : "Material"}<select required value={id} onChange={e => setId(e.target.value)}>
+        <option value="">Select record</option>{rows.map(r => { const key = String(r[kind === "routes" ? "route_id" : "material_id"])
+          return <option key={key} value={key}>{key}</option> })}</select></label>
+      <label>Quantity (kg)<input type="number" min="0.01" step="any" required value={quantity} onChange={e => setQuantity(e.target.value)} /></label>
+      {kind === "routes" ? <label>Departure date<input type="date" required value={date} onChange={e => setDate(e.target.value)} /></label>
+        : <label>Deadline (days)<input type="number" min="0" required value={days} onChange={e => setDays(e.target.value)} /></label>}
+      <Button type="submit" disabled={!id}><SlidersHorizontal size={15} /> Calculate</Button>
+    </form>
+    {request && (result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} /> :
+      <div className="calculator-result"><Status value={result.data.status} /><DetailFields row={result.data} /></div>)}
+  </Panel>
+}
+
+export function OperationsPage({ kind }: { kind: string }) {
+  const { version } = useDataset()
+  const [search] = useSearchParams()
+  const [windowDays, setWindowDays] = useState("28")
+  const [fleetTab, setFleetTab] = useState("vehicles")
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [status, setStatus] = useState(search.get("state") ?? "")
+  const [draftStatus, setDraftStatus] = useState(status)
+  const def = definitions[kind]
+  const nav = navigation.find(n => n.path === "/" + kind)!
+  const endpoint = kind === "fleet" && fleetTab === "trips" ? "/fleet/trips" : def.endpoint
+  const extra: Record<string, string> = kind === "inventory" ? { window_days: windowDays } : {}
+  const result = useQuery({ queryKey: ["domain", endpoint, version, extra], queryFn: () => allRows(endpoint, version, extra) })
+  const locations = useQuery({ queryKey: ["locations", version], enabled: kind === "routes",
+    queryFn: () => allRows("/locations", version) })
+  const materialList = useQuery({ queryKey: ["material-select", version], enabled: kind === "procurement",
+    queryFn: () => allRows("/materials", version) })
+  const rows = useMemo(() => (result.data?.items ?? []).filter(r => !status || r[def.category] === status),
+    [result.data, status, def.category])
+  const fields: [string, string][] = kind === "fleet" && fleetTab === "trips"
+    ? [["trip_id","Trip"],["vehicle_id","Vehicle"],["dispatch_date","Dispatch"],["load_kg","Load (kg)"],["capacity_kg","Capacity (kg)"],["utilization_pct","Utilization (%)"]]
+    : def.fields
+  const columns: Column[] = fields.map(([key, title]) => ({ key, title,
+    render: statusKeys.has(key) ? v => <Status value={v} /> : undefined }))
+  const category = kind === "fleet" && fleetTab === "trips" ? "vehicle_id" : def.category
+  const categories = [...new Set((result.data?.items ?? []).map(r => String(r[category] ?? "Unknown")))].sort()
+  return <>
+    <PageHeader title={nav.title} description={nav.description}>
+      {kind === "inventory" && <select className="control-select" aria-label="Demand window" value={windowDays}
+        onChange={e => setWindowDays(e.target.value)}><option value="7">7-day window</option><option value="28">28-day window</option><option value="56">56-day window</option></select>}
+      <Button variant="outline" onClick={() => { setDraftStatus(status); setFilterOpen(true) }}><Filter size={16} /> Filters {status && "· 1"}</Button>
+    </PageHeader>
+    {kind === "fleet" && <div className="segmented">{["vehicles","trips"].map(t => <button key={t} className={fleetTab === t ? "selected" : ""}
+      onClick={() => { setFleetTab(t); setStatus("") }}>{t === "vehicles" ? "Vehicles" : "Trip history"}</button>)}</div>}
+    {result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} retry={() => result.refetch()} /> : <>
+      <div className="analysis-grid">
+        <Panel title={kind === "routes" ? "Estimated lane map" : kind === "inventory" || kind === "materials" ? "Inventory cover distribution" : "Evidence distribution"}
+          subtitle={kind === "routes" ? "Simulated locations and estimated connections" : "Record counts · " + result.data.snapshot_date}
+          action={<Provenance value="DERIVED" />}>
+          {kind === "routes" ? locations.isPending ? <Loading /> : locations.isError ? <ErrorState message={locations.error.message} /> :
+            <Suspense fallback={<Loading />}><LaneMap routes={rows} locations={locations.data?.items ?? []} /></Suspense> :
+            kind === "inventory" || kind === "materials" ? <CoverChart rows={rows} /> : <CategoryChart rows={rows} field={category} />}
+        </Panel>
+        <Panel title="Calculation basis" subtitle="Evidence and interpretation" className="basis-panel">
+          <div className="basis-content"><div className="basis-number">{format(rows.length)}</div><span className="muted">Records in view</span>
+            <p>{def.basis}</p><Provenance /><div className="basis-date">Snapshot {result.data.snapshot_date}</div></div>
+        </Panel>
+      </div>
+      {kind === "routes" && <ScenarioCalculator key={version} kind={kind} rows={result.data.items} />}
+      {kind === "procurement" && materialList.data && <ScenarioCalculator key={version} kind={kind} rows={materialList.data.items} />}
+      <Panel title={kind === "quality" ? "Inspection evidence" : kind === "fleet" && fleetTab === "trips" ? "Trip records" : nav.title + " records"}
+        subtitle="Search, sort and inspect source records" action={<Provenance />}>
+        {result.data.status === "NOT_AVAILABLE" ? <Empty>Evidence is not available for this dataset.</Empty> :
+          <DataTable key={endpoint + version + status + windowDays} title={nav.short} rows={rows} columns={columns}
+            initialId={search.get("id")} idKey={def.id}
+            renderDetail={row => <RecordEvidence kind={kind} row={row} />} />}
+      </Panel>
+    </>}
+    <Sheet open={filterOpen} onOpenChange={setFilterOpen} title="Filter records" description="Filter the current evidence view">
+      <label className="form-label">{category.replaceAll("_", " ")}<select value={draftStatus} onChange={e => setDraftStatus(e.target.value)}>
+        <option value="">All values</option>{categories.map(c => <option key={c}>{c}</option>)}</select></label>
+      <div className="sheet-actions"><Button variant="outline" onClick={() => setDraftStatus("")}>Reset</Button>
+        <Button onClick={() => { setStatus(draftStatus); setFilterOpen(false) }}>Apply filters</Button></div>
+    </Sheet>
+  </>
+}

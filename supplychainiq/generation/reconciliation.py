@@ -34,30 +34,63 @@ def reconcile(tables: dict[str, pd.DataFrame], tolerance: float = .001) -> list[
     check("Nonnegative unmet", con.unmet_kg < -tolerance)
     check("Nonnegative stock", tables["inventory_snapshots"].on_hand_kg < -tolerance)
     orders = tables["purchase_orders"]
+    shipments = tables["shipments"]
+    linked_replacements = "shipment_kind" in shipments
     if not orders.empty:
         check("Ordered = received + outstanding + cancelled",
               (orders.ordered_kg - orders.received_kg - orders.outstanding_kg - orders.cancelled_kg).abs() > tolerance)
-        shipped = (tables["shipments"].groupby("po_id").qty_kg.sum().reindex(orders.po_id, fill_value=0).to_numpy()
-                   if not tables["shipments"].empty else np.zeros(len(orders)))
+        originals = shipments[shipments.shipment_kind.eq("ORIGINAL")] if linked_replacements else shipments
+        shipped = (originals.groupby("po_id").qty_kg.sum().reindex(orders.po_id, fill_value=0).to_numpy()
+                   if not originals.empty else np.zeros(len(orders)))
         check("Shipment allocation = ordered less cancelled",
               np.abs(shipped - (orders.ordered_kg-orders.cancelled_kg).to_numpy()) > tolerance)
     receipts = tables["receipts"]
     if not receipts.empty:
+        check("Receipt IDs unique", receipts.receipt_id.duplicated())
+        check("One receipt per shipment", receipts.shipment_id.duplicated())
         check("Receipt = accepted + rejected",
               (receipts.received_kg-receipts.accepted_kg-receipts.rejected_kg).abs() > tolerance)
         check("Receipt references shipment", ~receipts.shipment_id.isin(tables["shipments"].shipment_id))
         linked = receipts.merge(tables["shipments"][["shipment_id","arrival_date","qty_kg"]],on="shipment_id")
         check("Receipt matches shipment arrival", linked.date != linked.arrival_date)
         check("Receipt quantity <= shipment", linked.received_kg > linked.qty_kg + tolerance)
+        if linked_replacements:
+            accepted = receipts.groupby("po_id").accepted_kg.sum().reindex(orders.po_id, fill_value=0).to_numpy()
+            check("PO accepted equals all accepted receipts", np.abs(accepted-orders.accepted_kg.to_numpy()) > tolerance)
         check("Receipt does not precede dispatch",
               pd.to_datetime(receipts.merge(tables["shipments"][["shipment_id","dispatch_date"]], on="shipment_id").date) <
               pd.to_datetime(receipts.merge(tables["shipments"][["shipment_id","dispatch_date"]], on="shipment_id").dispatch_date))
     returns = tables["returns"]
     if not returns.empty:
         check("Returns reference receipts", ~returns.receipt_id.isin(receipts.receipt_id))
-        returned = returns.groupby("receipt_id").qty_kg.sum()
+        accepted_returns = returns[returns.return_kind.eq("ACCEPTED")] if "return_kind" in returns else returns
+        returned = accepted_returns.groupby("receipt_id").qty_kg.sum()
         accepted = receipts.set_index("receipt_id").accepted_kg.reindex(returned.index)
         check("Returns <= accepted receipt", returned > accepted + tolerance)
+    if linked_replacements:
+        rejections = tables["rejection_events"]
+        check("Rejection IDs unique", rejections.rejection_id.duplicated())
+        check("Rejections reference receipts", ~rejections.receipt_id.isin(receipts.receipt_id))
+        rej = rejections.merge(receipts[["receipt_id", "shipment_id", "rejected_kg"]],
+                               on="receipt_id", suffixes=("", "_receipt"))
+        check("Rejection matches receipt", (rej.shipment_id != rej.shipment_id_receipt) |
+              ((rej.qty_kg - rej.rejected_kg).abs() > tolerance))
+        replacements = shipments[shipments.shipment_kind.eq("REPLACEMENT")]
+        check("Replacement references original shipment", ~replacements.replaces_shipment_id.isin(shipments.shipment_id))
+        check("Replacement references receipt", ~replacements.replaces_receipt_id.isin(receipts.receipt_id))
+        check("Replacement references rejection", ~replacements.rejection_id.isin(rejections.rejection_id))
+        check("Replacement references return", ~replacements.return_id.isin(returns.return_id) if not replacements.empty else 0)
+        if not replacements.empty:
+            parents = replacements.merge(rejections, on="rejection_id", suffixes=("", "_reject"))
+            check("Replacement matches rejection", (parents.replaces_shipment_id != parents.shipment_id_reject) |
+                  (parents.replaces_receipt_id != parents.receipt_id) | (parents.po_id != parents.po_id_reject))
+            totals = replacements.groupby("rejection_id").qty_kg.sum()
+            allowed = rejections.set_index("rejection_id").qty_kg.reindex(totals.index)
+            check("Replacement <= rejected quantity", totals > allowed + tolerance)
+            ret = returns.set_index("return_id").reindex(replacements.return_id)
+            check("Replacement matches rejected return",
+                  (ret.return_kind.to_numpy() != "REJECTED") |
+                  (ret.rejection_id.to_numpy() != replacements.rejection_id.to_numpy()))
     trips = tables["vehicle_trips"]
     if not trips.empty:
         check("Vehicle load within capacity", trips.load_kg > trips.capacity_kg + tolerance)

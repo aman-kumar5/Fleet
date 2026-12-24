@@ -26,6 +26,8 @@ class GenerationConfig:
     disruption_days: int = 14
     extra_transit_days: int = 5
     supplier_id: int | None = None
+    max_replacement_attempts: int = 2
+    replacement_delay_days: int = 2
 
     def validate(self) -> None:
         if self.scenario not in SCENARIOS:
@@ -42,6 +44,8 @@ class GenerationConfig:
             raise ValueError("Day parameters must be positive")
         if self.target_days < self.review_days:
             raise ValueError("Target must cover the review period")
+        if self.max_replacement_attempts < 0 or self.replacement_delay_days < 1:
+            raise ValueError("Invalid replacement policy")
 
     def as_dict(self) -> dict:
         return asdict(self)

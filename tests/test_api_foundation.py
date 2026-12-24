@@ -14,7 +14,7 @@ class ApiFoundationTests(unittest.TestCase):
     def setUpClass(cls):
         # Test-only database. Production migrations target PostgreSQL.
         cls.engine = create_engine("sqlite://", connect_args={"check_same_thread":False}, poolclass=StaticPool,
-            execution_options={"schema_translate_map":{s:None for s in ("master","inventory","intelligence","governance")}})
+            execution_options={"schema_translate_map":{s:None for s in ("master","inventory","intelligence","governance","simulation","assistant")}})
         Base.metadata.create_all(cls.engine)
         with Session(cls.engine) as session, session.begin():
             assert ingest(session)
@@ -73,6 +73,22 @@ class ApiFoundationTests(unittest.TestCase):
 
     def test_missing_dataset(self):
         self.assertEqual(self.client.get("/api/v1/dashboard",params={"dataset_version":"missing"}).status_code,404)
+
+    def test_material_intelligence(self):
+        response = self.client.get("/api/v1/materials", params={"dependency": "SINGLE_LISTED", "limit": 4})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["total"], 103)
+        self.assertEqual(len(response.json()["items"]), 4)
+        material = response.json()["items"][0]["material_id"]
+        detail = self.client.get(f"/api/v1/materials/{material}").json()
+        sources = self.client.get(f"/api/v1/materials/{material}/suppliers").json()
+        dependency = self.client.get(f"/api/v1/materials/{material}/dependency").json()
+        self.assertIsNone(detail["qualified_supplier_count"])
+        self.assertEqual(len(sources["items"]), 1)
+        self.assertEqual(sources["items"][0]["qualification_status"], "UNKNOWN")
+        self.assertEqual(dependency["calculation_basis"], "MASTER_LISTINGS_ONLY")
+        self.assertEqual(self.client.get("/api/v1/materials/99999999").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/materials", params={"dataset_version": "missing"}).status_code, 404)
 
 
 if __name__ == "__main__":

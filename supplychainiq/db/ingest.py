@@ -49,7 +49,9 @@ def ingest(session: Session) -> bool:
         raise ValueError("Invalid inventory snapshot")
     if ((demand.demand_qty_kg-demand.issued_qty_kg-demand.unmet_qty_kg).abs() > .011).any():
         raise ValueError("Demand does not reconcile")
-    session.add(DatasetRecord(version=VERSION, snapshot_date=date(2026,12,23), source_hashes=hashes))
+    session.add(DatasetRecord(version=VERSION, snapshot_date=date(2026,12,23), source_hashes=hashes,
+                              details={"mode":"HISTORICAL", "validation_status":"PASS",
+                                       "reconciliation_status":"PASS", "run_id":VERSION}))
     session.flush()
 
     def master_rows(model, key, value, frame):

@@ -1,7 +1,7 @@
-# AI assistant architecture
+# Local assistant architecture
 
-The assistant is planned and is not connected to Ollama yet. The intended local model is Qwen 3.5 9B.
+The installed model was verified as `qwen3.5:9b`. The service checks the configured tag against Ollama before each conversation turn.
 
-Use validated Python business tools for material, supplier, inventory, quality, fleet and procurement reads. The assistant should present structured evidence IDs, snapshot dates and calculation inputs. Missing evidence produces an explicit unavailable response. Scenario results require simulation labels. Recommendations remain subject to human approval.
+Qwen selects from typed business tools. The backend validates arguments and executes deterministic services. Tool results contain dataset version, snapshot date, source identifiers where applicable, calculation basis and uncertainty. Answers are built from verified tool summaries. The model cannot execute SQL or create purchase orders.
 
-The Figma conversation screen illustrates this workflow. Its messages are design examples using baseline records.
+Conversations and evidence are persisted in the assistant schema. A scenario tool prepares a request for the user to run separately. If Ollama or its configured model is unavailable, chat returns 503. The local verification script exercises a real inventory tool call.

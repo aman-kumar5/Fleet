@@ -1,23 +1,19 @@
 # Data generation semantics
 
-All V2 values are prototype assumptions. A domain owner must review BOM coefficients, scrap, rework, allocation, reservation timing, partial delivery and return policy before any operational use.
+The frozen baseline contains real master identities and synthetic operational records. The generator never writes into the baseline. Historical and V2 datasets retain separate identifiers.
 
-## Production
+## Production and inventory
 
-Distribute monthly plan quantities across calendar days using seeded variation. Multiply planned pieces by the supplied synthetic BOM coefficients. Add configurable scrap and rework allowances. Gross requirements, reserved allocation, issued material, returned material, net consumption and unmet requirement are distinct values. An allocation reserves stock once and an issue consumes that reservation once.
+Gross requirement equals planned pieces multiplied by the supplied synthetic BOM coefficient. Scrap and rework are configurable prototype allowances. Reservations and issues are recorded separately, and the generator consumes each reservation once. Net consumption equals issued quantity less material returns. Unmet demand is recorded separately without carrying a backorder.
 
-## Inventory
+Available equals on-hand less reserved. Inventory position equals on-hand plus confirmed inbound less reserved and backorders. Historical open inbound is unverified, so its position is unavailable. Cover divides available stock by average daily demand over 7, 28 or 56 calendar days. A complete window with zero demand has NO_DEMAND status. Incomplete windows have INSUFFICIENT_DATA status.
 
-Available = on-hand − reserved. Position = on-hand + confirmed inbound − reserved − backorders. Cover = available / calendar-day mean demand. Zero demand has a NO_DEMAND state. Historical snapshots cannot reconstruct past reservations. V2 starts from a labelled opening balance and an explicit reservation ledger.
-
-Reorder point = daily demand × (lead time + review period) + safety stock. The variance formula and service factor are configurable assumptions. Missing inputs produce an unavailable result.
+The prototype reorder point equals daily demand × (lead time + review period) + safety stock. The policy endpoint requires the caller to supply these unapproved assumptions.
 
 ## Procurement and logistics
 
-Master listings do not establish qualification. V2 may simulate purchases from listed relationships using an explicitly labelled simulation policy. Unqualified candidates are excluded. A real recommendation requires recorded qualification.
+Master listings establish compatibility evidence only. Qualification remains unknown. The simulator may use listed sources under a labelled prototype policy. Operational recommendations require qualification and human approval.
 
-PO ordered quantity = received quantity + outstanding quantity + cancelled quantity. Receipt quantity = accepted + rejected. Returns are separate movements and do not erase receipt history. Replacement quantities require a linked event. Simulated transport distances and delays are estimates.
+Original ordered quantity equals original received plus outstanding plus cancelled quantity. Receipt quantity equals accepted plus rejected quantity. Accepted receipts enter stock. Rejected returns never move stock. Accepted returns reduce stock. Linked replacements retain the original PO identity and do not create new demand or procurement. Replacement attempts are bounded by configuration.
 
-## Versions
-
-Keep the historical baseline unchanged. Each generated run records its seed, configuration, source hashes, version, timestamp, transformations, validation and reconciliation. Scenario runs are isolated and use comparable seeds.
+See [Simulation methodology](SIMULATION_METHODOLOGY.md) for event keys, assumptions and limitations.

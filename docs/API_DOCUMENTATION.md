@@ -1,34 +1,36 @@
-# API implementation plan
+# API documentation
 
-## Implemented
+Run the FastAPI application and open `/docs` for the current request and response schemas.
 
-The following reads use the migrated database and the verified historical baseline.
+## Read endpoints
 
 * `GET /health`
 * `GET /api/v1/dashboard`
-* `GET /api/v1/inventory` and `GET /api/v1/inventory/{material_id}`
-* `GET /api/v1/suppliers` and `GET /api/v1/suppliers/{supplier_id}`
+* `GET /api/v1/inventory` and `/inventory/{material_id}`
+* `GET /api/v1/inventory/{material_id}/policy` with explicit lead time, review period and safety stock
+* `GET /api/v1/suppliers`, `/suppliers/{supplier_id}` and `/suppliers/{supplier_id}/score`
+* `GET /api/v1/materials`, `/materials/{material_id}`, `/materials/{material_id}/suppliers` and `/materials/{material_id}/dependency`
+* `GET /api/v1/demand/models`, `/demand/{material_id}` and `/demand/{material_id}/forecast`
+* `GET /api/v1/procurement`, `/procurement/{order_id}` and `/procurement/recommendations`
+* `GET /api/v1/quality`, `/quality/inspections` and `/quality/suppliers/{supplier_id}`
+* `GET /api/v1/fleet`, `/fleet/trips` and `/fleet/{vehicle_id}`
+* `GET /api/v1/routes`, `/routes/{route_id}` and `/routes/optimization`
+* `GET /api/v1/shipments`, `/shipments/{shipment_id}` and `/shipments/{shipment_id}/events`
+* `GET /api/v1/disruptions` and `/disruptions/{event_id}`
+* `GET /api/v1/simulations` and `/simulations/{run_id}`
+* `GET /api/v1/assistant/sessions` and `/assistant/sessions/{session_id}`
+* `GET /api/v1/monitoring/datasets`, `/monitoring/validation` and `/monitoring/models`
 
-List reads support search, sorting, pagination and dataset version. Inventory supports 7, 28 and 56-day calendar windows and cover-state filtering. Dates without a snapshot return 404. Unknown qualification and unverified inbound are explicit.
+Use `dataset_version` to select a registered dataset. The default is the historical baseline. Historical operational evidence requires the separate evidence ingestion command. Some V2 views lack source tables and return NOT_AVAILABLE. List endpoints support bounded pagination and search where exposed in the schema.
 
-API tests exercise actual baseline ingestion and SQLAlchemy queries using a test-only SQLite connection. PostgreSQL DDL has been generated offline. A live PostgreSQL migration and integration test remain outstanding.
+## Requests
 
-## Planned
+`GET /api/v1/procurement/recommendations` accepts material ID, required kilograms and deadline days for a constrained single-material review. Unknown qualification prevents a recommendation.
 
-The following are planned API groups. Endpoints become available only after implementation and tests.
+`GET /api/v1/routes/optimization` requires a route ID, shipment kilograms and departure date. It enumerates feasible single-load vehicle assignments using historical cost estimates.
 
-| Group | Initial reads | Service |
-|---|---|---|
-| dashboard | `GET /api/v1/dashboard` | Aggregate snapshot metrics |
-| suppliers | `GET /api/v1/suppliers`, `GET /api/v1/suppliers/{id}` | Listed relationships and performance |
-| materials | `GET /api/v1/materials`, `GET /api/v1/materials/{id}` | Identity, stock and dependency |
-| inventory | `GET /api/v1/inventory/{material_id}` | Availability, cover and calculation basis |
-| demand | `GET /api/v1/demand/{material_id}` | History and evaluated predictions |
-| procurement | `GET /api/v1/procurement` | Orders and reviewable recommendations |
-| quality | `GET /api/v1/quality` | Receipt and inspection evidence |
-| fleet / routes / shipments | Domain list and detail reads | Simulated transport evidence |
-| disruptions / simulations | Event reads and isolated scenario runs | Scenario service |
-| assistant | Conversation and evidence-backed tool responses | Local model orchestration |
-| monitoring | Dataset and model status | Validation and evaluation registry |
+`POST /api/v1/simulations` accepts a scenario, seed and optional prototype assumptions. Results are isolated from operational inventory.
 
-List responses support bounded pagination, sorting and filters. Responses include snapshot date, provenance and dataset version. Use typed schemas and explicit unavailable states. Routers call services, which call repositories.
+`POST /api/v1/assistant/chat` accepts a message, dataset version and optional session ID. The local Ollama service must be available. Responses contain validated tool evidence.
+
+Missing datasets return 404. Invalid inputs return 422. An unavailable local assistant returns 503.

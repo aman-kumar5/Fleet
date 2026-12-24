@@ -1,12 +1,13 @@
 # Known limitations
 
-* All operational data is simulated. Only the workbook material and supplier identities and listed relationships are master data.
-* Supplier qualification cannot be inferred from a listed mapping. Candidate suppliers are unqualified.
-* The generator has a fixed reference period and does not implement all requested scenario controls.
-* BOM coefficients are synthetic and cover every product–material combination. Production plans are monthly and actual production is not recorded.
-* Demand noise and production factors are correlated, but demand is not calculated from plan × BOM.
-* Reservations lack a historical ledger. Receipts do not fully model partials, retries, cancellations or returns.
-* Geography and travel distance are assumed. There are no GPS trajectories, live traffic feeds or real-time ETAs.
-* Forecasting, optimization, simulation and assistant services have not been implemented or validated.
-* Source flag provenance is corrected in a derived copy only. Possible duplicate master IDs require human review.
-* The historical low-cover claim of 29 remains unverified.
+* Operational records and locations are synthetic. Master identities and listed relationships are supplied data. No live GPS, traffic or production feed is connected.
+* Supplier qualification is unknown. Procurement cannot recommend a source until approved qualification evidence is available. Scoring uses only available components and unapproved weights.
+* Historical inbound is unverified. Inventory position is unavailable when inbound or backorders cannot be confirmed.
+* The generator uses synthetic BOM coefficients, configurable allowances and a bounded replacement policy. Unmet demand is not carried as a backorder.
+* Statistical forecasts use per-material rolling holdouts. LightGBM, persisted evaluation runs and prediction intervals are not implemented.
+* Route optimization covers one lane and one load using estimated distance and historical cost per kilometre. It does not solve multi-stop vehicle routing.
+* Scenario results use a single paired seed. Production impact is represented by unmet material, and qualified alternatives and confidence intervals are unavailable.
+* The assistant uses a local model to select validated tools. Answers are rendered from deterministic evidence. Simulation requires a separate user action.
+* The responsive frontend follows the written design handoff. Figma access or approved screenshots are pending, so visual parity remains unverified.
+* The production build has large JavaScript chunks, including the lazy-loaded geographic data. Further splitting and map data optimization remain useful for deployment.
+* Potential duplicate master identities require human review. The original archive remains unchanged.

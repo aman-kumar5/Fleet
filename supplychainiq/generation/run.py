@@ -63,7 +63,8 @@ def main():
         frame["dataset_version"] = "v2"
         frame.to_csv(output / f"{name}.csv", index=False)
     metadata = {
-        "dataset_version":"v2", "generator_version":"2.2.1", "seed":config.seed,
+        "dataset_version":"v2", "generator_version":"2.3.0", "seed":config.seed,
+        "run_id":output.name, "random_input_policy":"SHA256 event-keyed streams, version 1",
         "generated_at_utc":datetime.now(timezone.utc).isoformat(), "configuration":config.as_dict(),
         "source_hashes":{path:digest(SOURCE/path) for path in INPUTS.values()},
         "generator_hashes":{p.name:digest(p) for p in sorted(Path(__file__).parent.glob("*.py"))},
@@ -74,7 +75,9 @@ def main():
                            "Daily reservations consumed immediately; unmet demand is not carried as a backorder",
                            "Confirmed inbound represents simulated outstanding orders",
                            "Estimated transport cost assumes INR 12/km; fuel scenario adds 25%",
-                           "Returns are separate stock movements; no automatic replacement"],
+                           "Accepted returns move stock; rejected returns do not enter stock",
+                           "Rejected receipts may trigger linked replacements up to the configured attempt limit",
+                           "Random inputs use stable event keys; unmatched scenario events have independent draws"],
         "validation":checks, "status":"PASS" if all(c["status"]=="PASS" for c in checks) else "FAIL"}
     (output/"run_metadata.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
     print(f"{output}: {metadata['status']} ({len(checks)} checks)")

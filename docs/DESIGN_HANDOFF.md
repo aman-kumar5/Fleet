@@ -1,5 +1,9 @@
 # SupplyChainIQ design handoff
 
+## Current implementation
+
+The responsive prototype follows this written handoff. The user confirmed desktop design approval and will provide accessible Figma frames or screenshots later. The connected account could not access either file key below, so visual parity remains unverified. See [the implemented design system](DESIGN_SYSTEM.md) for current components and tokens.
+
 ## Design source
 
 The Figma file [SupplyChainIQ — Control Tower](https://www.figma.com/design/MabiRpGdtNieDkvjLnBYtN) contains the desktop designs, foundations and reusable components. The [Executive Dashboard](https://www.figma.com/design/MabiRpGdtNieDkvjLnBYtN?node-id=6-362) is the primary review screen. The [assistant](https://www.figma.com/design/MabiRpGdtNieDkvjLnBYtN?node-id=7-882) shows the proposed evidence workflow.

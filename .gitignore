@@ -5,6 +5,11 @@ __pycache__/
 .env
 node_modules/
 dist/
+.playwright-mcp/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.local/
 /data/generated/v2_baseline_seed42/
 /data/generated/v2_1_*/
 /data/generated/v2_2_baseline_seed42/

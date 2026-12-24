@@ -1,0 +1,629 @@
+{
+  "generator_version": "2.3.0",
+  "seed": 42,
+  "baseline_repeat_identical": true,
+  "source_hashes_match": true,
+  "runs": {
+    "baseline": {
+      "scenario": "BASELINE",
+      "rows": 155244,
+      "checks": [
+        {
+          "check": "Gross requirement = daily plan \u00d7 BOM",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Gross + scrap + rework = requirement",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Requirement = issued + unmet",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Reservations reference production orders",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Issued quantity <= reserved",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Reserved issues equal consumption",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Net consumption = issued - returned",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Nonnegative unmet",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Nonnegative stock",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Ordered = received + outstanding + cancelled",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Shipment allocation = ordered less cancelled",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt IDs unique",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "One receipt per shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt = accepted + rejected",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt references shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt matches shipment arrival",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt quantity <= shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "PO accepted equals all accepted receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt does not precede dispatch",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Returns reference receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Returns <= accepted receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejection IDs unique",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejections reference receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejection matches receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references original shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references rejection",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references return",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement matches rejection",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement <= rejected quantity",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement matches rejected return",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Vehicle load within capacity",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "No overlapping vehicle assignments",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Transaction balance reconciles",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Closing stock equals ledger",
+          "status": "PASS",
+          "failed_count": 0
+        }
+      ],
+      "output_hashes": {
+        "bom_coefficients.csv": "05da88ce8298598c1016fd0ca790f3e9e0aae7a243bf89b1568ebecc924a1738",
+        "consumption.csv": "7c431d271392b69e4f57b605bbe98d1ae78260bd97330afc68434458fc48dc1f",
+        "inventory_snapshots.csv": "2037a3831924d2b754da1b62cd8e1236a4704329c047e0eafbddac2c16db1847",
+        "inventory_transactions.csv": "98564bee19ec156fb0a5afda54905313b91402edb9954d55c0ccd2fa76a960d4",
+        "production_daily.csv": "a6b2760df59e85ae0ff81f9c370f33544eac4476edc5977e02132875a297e07e",
+        "purchase_orders.csv": "49ff1b218c418191f0dfd7b8e5d1a2c7cc21d1f7905965910dd25b89661275e0",
+        "receipts.csv": "a876a80fe96531fd589cb279cf9e196529d5c0cad3bff4c064a455cdb51fbc17",
+        "rejection_events.csv": "0823a8843565940f46989f85746fb9f150a2962da874383cf3237a5344e30f1d",
+        "requirement_detail.csv": "11877cad2d70b52d12d5be4a45ef170827528489a8a29905dafcaee20876ea0a",
+        "requirements.csv": "2de731da6f42ecdc55d0e50deeca0bcf0e76a6f5e41169c445068bc8c7f704ec",
+        "reservations.csv": "f15cc5440f90bb51a012be9162f6cf70ab231ee63178e36bf1373672ad110897",
+        "returns.csv": "63348155dbd2576bac3bc0eaf96b349da7712bed22991f28d77bcd3aee89e6d8",
+        "shipment_events.csv": "32d3781617b6021a2e20c60314b0879141f335bc6c712708fb10a7375815cc8c",
+        "shipments.csv": "e97cdbb582901244e0cf29f1102182711abdf5c5f98ea063064dcec151576785",
+        "vehicle_trips.csv": "72857a27496e66a42c1b0ba3fde39e8e9a3549d3b91d9b76ee3f12c1a3d29bee"
+      },
+      "source_hashes": {
+        "synthetic/production_plan.csv": "da506fa1c27c1d55bec03c4fa779137cbc377e7cb70e1673b291f81101019d3d",
+        "synthetic/bill_of_materials.csv": "1292b348a2a81c58ee1bff59f6643a9b098f15e5c5762f63daad86f1bb152283",
+        "synthetic/supplier_material_terms.csv": "f743ec674c95b7a162aebacd8a214671d0942e21bb05889b912e94814fd82034",
+        "synthetic/vehicles.csv": "8ce7e640cbd94123ca7f6693ddbdc5fe230d7fbaf2859685409af2fcce1679a1",
+        "synthetic/routes.csv": "ef5a3f81df5f093ccd229bb2fadba44c259f848a7e6334c676dae6bc551130c5",
+        "synthetic/inventory_monthly_snapshot.csv": "b2abea1298ed16e965d908be541d6f099f9747cfd579a3402f5f74368bfc82cc",
+        "master/material_suppliers.csv": "1762eae04e5aa694491ae468324383c6ced87e16d0be79a2374b5eeafd5ec225"
+      }
+    },
+    "repeat": {
+      "scenario": "BASELINE",
+      "rows": 155244,
+      "checks": [
+        {
+          "check": "Gross requirement = daily plan \u00d7 BOM",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Gross + scrap + rework = requirement",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Requirement = issued + unmet",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Reservations reference production orders",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Issued quantity <= reserved",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Reserved issues equal consumption",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Net consumption = issued - returned",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Nonnegative unmet",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Nonnegative stock",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Ordered = received + outstanding + cancelled",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Shipment allocation = ordered less cancelled",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt IDs unique",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "One receipt per shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt = accepted + rejected",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt references shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt matches shipment arrival",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt quantity <= shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "PO accepted equals all accepted receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt does not precede dispatch",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Returns reference receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Returns <= accepted receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejection IDs unique",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejections reference receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejection matches receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references original shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references rejection",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references return",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement matches rejection",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement <= rejected quantity",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement matches rejected return",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Vehicle load within capacity",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "No overlapping vehicle assignments",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Transaction balance reconciles",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Closing stock equals ledger",
+          "status": "PASS",
+          "failed_count": 0
+        }
+      ],
+      "output_hashes": {
+        "bom_coefficients.csv": "05da88ce8298598c1016fd0ca790f3e9e0aae7a243bf89b1568ebecc924a1738",
+        "consumption.csv": "7c431d271392b69e4f57b605bbe98d1ae78260bd97330afc68434458fc48dc1f",
+        "inventory_snapshots.csv": "2037a3831924d2b754da1b62cd8e1236a4704329c047e0eafbddac2c16db1847",
+        "inventory_transactions.csv": "98564bee19ec156fb0a5afda54905313b91402edb9954d55c0ccd2fa76a960d4",
+        "production_daily.csv": "a6b2760df59e85ae0ff81f9c370f33544eac4476edc5977e02132875a297e07e",
+        "purchase_orders.csv": "49ff1b218c418191f0dfd7b8e5d1a2c7cc21d1f7905965910dd25b89661275e0",
+        "receipts.csv": "a876a80fe96531fd589cb279cf9e196529d5c0cad3bff4c064a455cdb51fbc17",
+        "rejection_events.csv": "0823a8843565940f46989f85746fb9f150a2962da874383cf3237a5344e30f1d",
+        "requirement_detail.csv": "11877cad2d70b52d12d5be4a45ef170827528489a8a29905dafcaee20876ea0a",
+        "requirements.csv": "2de731da6f42ecdc55d0e50deeca0bcf0e76a6f5e41169c445068bc8c7f704ec",
+        "reservations.csv": "f15cc5440f90bb51a012be9162f6cf70ab231ee63178e36bf1373672ad110897",
+        "returns.csv": "63348155dbd2576bac3bc0eaf96b349da7712bed22991f28d77bcd3aee89e6d8",
+        "shipment_events.csv": "32d3781617b6021a2e20c60314b0879141f335bc6c712708fb10a7375815cc8c",
+        "shipments.csv": "e97cdbb582901244e0cf29f1102182711abdf5c5f98ea063064dcec151576785",
+        "vehicle_trips.csv": "72857a27496e66a42c1b0ba3fde39e8e9a3549d3b91d9b76ee3f12c1a3d29bee"
+      },
+      "source_hashes": {
+        "synthetic/production_plan.csv": "da506fa1c27c1d55bec03c4fa779137cbc377e7cb70e1673b291f81101019d3d",
+        "synthetic/bill_of_materials.csv": "1292b348a2a81c58ee1bff59f6643a9b098f15e5c5762f63daad86f1bb152283",
+        "synthetic/supplier_material_terms.csv": "f743ec674c95b7a162aebacd8a214671d0942e21bb05889b912e94814fd82034",
+        "synthetic/vehicles.csv": "8ce7e640cbd94123ca7f6693ddbdc5fe230d7fbaf2859685409af2fcce1679a1",
+        "synthetic/routes.csv": "ef5a3f81df5f093ccd229bb2fadba44c259f848a7e6334c676dae6bc551130c5",
+        "synthetic/inventory_monthly_snapshot.csv": "b2abea1298ed16e965d908be541d6f099f9747cfd579a3402f5f74368bfc82cc",
+        "master/material_suppliers.csv": "1762eae04e5aa694491ae468324383c6ced87e16d0be79a2374b5eeafd5ec225"
+      }
+    },
+    "combined": {
+      "scenario": "COMBINED_DISRUPTION",
+      "rows": 144724,
+      "checks": [
+        {
+          "check": "Gross requirement = daily plan \u00d7 BOM",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Gross + scrap + rework = requirement",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Requirement = issued + unmet",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Reservations reference production orders",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Issued quantity <= reserved",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Reserved issues equal consumption",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Net consumption = issued - returned",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Nonnegative unmet",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Nonnegative stock",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Ordered = received + outstanding + cancelled",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Shipment allocation = ordered less cancelled",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt IDs unique",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "One receipt per shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt = accepted + rejected",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt references shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt matches shipment arrival",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt quantity <= shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "PO accepted equals all accepted receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Receipt does not precede dispatch",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Returns reference receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Returns <= accepted receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejection IDs unique",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejections reference receipts",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Rejection matches receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references original shipment",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references receipt",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references rejection",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement references return",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement matches rejection",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement <= rejected quantity",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Replacement matches rejected return",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Vehicle load within capacity",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "No overlapping vehicle assignments",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Transaction balance reconciles",
+          "status": "PASS",
+          "failed_count": 0
+        },
+        {
+          "check": "Closing stock equals ledger",
+          "status": "PASS",
+          "failed_count": 0
+        }
+      ],
+      "output_hashes": {
+        "bom_coefficients.csv": "05da88ce8298598c1016fd0ca790f3e9e0aae7a243bf89b1568ebecc924a1738",
+        "consumption.csv": "daf9bf275e1a9599c40487d15d4737e2a41886dd36ddadf3ef0b1fcb096d5381",
+        "inventory_snapshots.csv": "c162379958e9505e9953488f5ddda62ba89b9bebe8539b0e22cbf727a03a4d9b",
+        "inventory_transactions.csv": "4f99587e6d6f45d063e42895b774b44941499985cd19032dc812276681fe2cd1",
+        "production_daily.csv": "f1cf31a9c00b760582d6c96b8dede99a5723d5e9d6d991a74209dc1797055f94",
+        "purchase_orders.csv": "b1c03d17d63587778c66b1931943b134c378386ba4b134cd23b79cebd44fd265",
+        "receipts.csv": "c2514fd14c71c1c8af534822b9c9a3363941b5bbe51fdeb555509ed60157c722",
+        "rejection_events.csv": "a4c57a8ff185b4b8a4f4cb671a0e7e68d275337ce326c4e86117f3b07d46b61b",
+        "requirement_detail.csv": "61dfecc1724ec51c01ae5a5ba917ff5e4f579552289cc31da054f4bb65c5debe",
+        "requirements.csv": "2004586523a0a5b260336017a39df2979074fadd8128b704c02dc40ef9c18fb9",
+        "reservations.csv": "75210d013bce86d633d98fed511bfeab6cde941e569194512b65d693cd99f378",
+        "returns.csv": "f863526a889e7b4047cf88329a42ff24fbaf7c5d743d78f39e4d40965aa71370",
+        "shipment_events.csv": "4c5946b21276b080e6c2b8ea0fa4d80c1b4e39dfe6f61f3149d83e9fc367476b",
+        "shipments.csv": "0a29393096e132743a61c351fe55ccbe1144163af5a752037d54c2e0dd96c153",
+        "vehicle_trips.csv": "7e349da4fba4ccbb1c02b4369a0790a035ad22a17a333cd969f9021ebe664efc"
+      },
+      "source_hashes": {
+        "synthetic/production_plan.csv": "da506fa1c27c1d55bec03c4fa779137cbc377e7cb70e1673b291f81101019d3d",
+        "synthetic/bill_of_materials.csv": "1292b348a2a81c58ee1bff59f6643a9b098f15e5c5762f63daad86f1bb152283",
+        "synthetic/supplier_material_terms.csv": "f743ec674c95b7a162aebacd8a214671d0942e21bb05889b912e94814fd82034",
+        "synthetic/vehicles.csv": "8ce7e640cbd94123ca7f6693ddbdc5fe230d7fbaf2859685409af2fcce1679a1",
+        "synthetic/routes.csv": "ef5a3f81df5f093ccd229bb2fadba44c259f848a7e6334c676dae6bc551130c5",
+        "synthetic/inventory_monthly_snapshot.csv": "b2abea1298ed16e965d908be541d6f099f9747cfd579a3402f5f74368bfc82cc",
+        "master/material_suppliers.csv": "1762eae04e5aa694491ae468324383c6ced87e16d0be79a2374b5eeafd5ec225"
+      }
+    }
+  }
+}

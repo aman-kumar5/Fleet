@@ -1,7 +1,20 @@
 """Deterministic business views over the repository."""
-from datetime import date
+from datetime import date, timedelta
+from typing import NamedTuple
 from .db.repository import SnapshotRepository
 from .inventory import InventoryPosition
+from .forecasting import evaluate
+from .db.ingest import VERSION
+
+
+# The frozen historical generator omits zero-demand rows by design.
+HISTORICAL_DEMAND_START = date(2024, 1, 1)
+HISTORICAL_DEMAND_END = date(2026, 12, 23)
+
+
+class DemandPoint(NamedTuple):
+    date: date
+    demand_kg: float
 
 
 class DatasetUnavailable(LookupError):
@@ -17,25 +30,32 @@ class IntelligenceService:
         if not dataset:
             raise DatasetUnavailable("Dataset version not found")
         as_of = requested or dataset.snapshot_date
-        if as_of != dataset.snapshot_date:
+        if as_of != dataset.snapshot_date and not self.repository.has_snapshot(version, as_of):
             raise DatasetUnavailable("No inventory snapshot for the requested date")
         return dataset, as_of
 
     def inventory(self, version: str, window: int = 28, requested: date | None = None):
         _, as_of = self.snapshot(version, requested)
         result = []
-        for row, description, category, cost, demand in self.repository.inventory(version,as_of,window):
-            position = InventoryPosition(row.on_hand_kg,row.reserved_kg,row.inbound_kg)
-            daily = (demand or 0) / window
-            cover = position.days_of_cover(daily)
+        for row, description, category, cost, demand, observed in self.repository.inventory(version,as_of,window):
+            sparse_window = (version == VERSION and as_of <= HISTORICAL_DEMAND_END and
+                             as_of - timedelta(days=window-1) >= HISTORICAL_DEMAND_START)
+            daily = ((demand or 0) / window if sparse_window else
+                     demand / window if demand is not None and observed == window else None)
+            available = row.on_hand_kg - row.reserved_kg
+            stock_valid = row.on_hand_kg >= 0 and 0 <= row.reserved_kg <= row.on_hand_kg
+            position = InventoryPosition(row.on_hand_kg,row.reserved_kg,row.inbound_kg) if stock_valid else None
+            cover = position.days_of_cover(daily) if position and daily is not None else None
             known_position = (position.position - row.backorders_kg
-                              if row.backorders_kg is not None and row.inbound_basis == "SIMULATED_CONFIRMED" else None)
+                              if position and row.backorders_kg is not None and
+                              row.inbound_basis == "SIMULATED_CONFIRMED" else None)
             result.append({"material_id":row.material_id,"description":description,"category":category,
                            "on_hand_kg":row.on_hand_kg,"reserved_kg":row.reserved_kg,
-                           "available_kg":position.available,"inbound_kg":row.inbound_kg,
+                           "available_kg":available,"inbound_kg":row.inbound_kg,
                            "inbound_basis":row.inbound_basis,"backorders_kg":row.backorders_kg,
                            "inventory_position_kg":known_position,"daily_demand_kg":daily,
-                           "days_of_cover":cover,"cover_state":"NO_DEMAND" if cover is None else
+                           "days_of_cover":cover,"cover_state":"NEGATIVE_STOCK" if not stock_valid else
+                           "INSUFFICIENT_DATA" if daily is None else "NO_DEMAND" if cover is None else
                            "LOW_COVER" if cover < 10 else "COVERED",
                            "estimated_value_inr":row.on_hand_kg*cost,"provenance":row.provenance})
         return as_of, result
@@ -50,3 +70,37 @@ class IntelligenceService:
                          "rejected_pct":100*rejected/received if received else None,
                          "identity_provenance":"REAL_MASTER","performance_provenance":"SYNTHETIC_OPERATIONAL"})
         return as_of, rows
+
+    def materials(self, version: str, window: int = 28):
+        snapshot, inventory = self.inventory(version, window)
+        sources = {}
+        for material_id, supplier_id, name in self.repository.material_sources():
+            sources.setdefault(material_id, []).append({
+                "supplier_id": supplier_id, "name": name, "qualification_status": "UNKNOWN",
+                "provenance": "REAL_MASTER"})
+        rows = []
+        for item in inventory:
+            listed = sources.get(item["material_id"], [])
+            rows.append({**item, "listed_supplier_count": len(listed), "qualified_supplier_count": None,
+                         "dependency_status": "SINGLE_LISTED" if len(listed) == 1 else
+                         "MULTIPLE_LISTED" if listed else "NO_LISTED_SOURCE",
+                         "identity_provenance": "REAL_MASTER"})
+        return snapshot, rows, sources
+
+    def demand(self, version: str, material_id: int):
+        snapshot, inventory = self.inventory(version)
+        item = next((r for r in inventory if r["material_id"] == material_id), None)
+        if item is None:
+            raise DatasetUnavailable("Material snapshot not found")
+        history = self.repository.demand_history(version, material_id, snapshot)
+        if version == VERSION and HISTORICAL_DEMAND_START <= snapshot <= HISTORICAL_DEMAND_END:
+            by_date = {r.date: r.demand_kg for r in history}
+            history = [DemandPoint(HISTORICAL_DEMAND_START + timedelta(days=i),
+                                   by_date.get(HISTORICAL_DEMAND_START + timedelta(days=i), 0))
+                       for i in range((snapshot - HISTORICAL_DEMAND_START).days + 1)]
+        # Gaps are unknown, so they cannot be silently converted to zero demand.
+        contiguous = bool(history) and history[-1].date == snapshot and all(
+            (b.date-a.date).days == 1 for a, b in zip(history, history[1:]))
+        forecast = evaluate([r.demand_kg for r in history]) if contiguous else {"status": "INSUFFICIENT_DATA",
+                                                                                 "reason": "Missing daily observations"}
+        return snapshot, history, forecast

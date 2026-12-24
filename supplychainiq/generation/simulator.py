@@ -6,14 +6,14 @@ import numpy as np
 import pandas as pd
 from .config import GenerationConfig
 from .production import production_requirements
+from .random_inputs import event_rng
 
 
 def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
              terms: pd.DataFrame, opening: dict[int, float], vehicles: pd.DataFrame,
              routes: pd.DataFrame) -> dict[str, pd.DataFrame]:
     config.validate()
-    rng = np.random.default_rng(config.seed)
-    daily, requirements, detail = production_requirements(plan, bom, config, rng)
+    daily, requirements, detail = production_requirements(plan, bom, config)
     start, end = pd.Timestamp(config.start), pd.Timestamp(config.end)
     days = pd.date_range(start, end)
     if set(days.to_period("M")) - set(pd.to_datetime(plan.month).dt.to_period("M")):
@@ -61,6 +61,8 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
     max_load = max(v["capacity"] for v in fleet)
     orders, shipments, receipts, returns, events, trips, allocations, tx, snapshots, consumption = ([] for _ in range(10))
     dispatch_queue, arrival_queue, return_queue = defaultdict(list), defaultdict(list), defaultdict(list)
+    rejection_queue = defaultdict(list)
+    rejection_events = []
     shipment_by_id = {}
     order_by_id = {}
 
@@ -70,6 +72,26 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
     def transaction(m, day, kind, qty, ref):
         tx.append({"transaction_id": f"TX{len(tx)+1:07d}", "date": day.date().isoformat(),
                    "material_id": m, "type": kind, "qty_kg": qty, "balance_kg": stock[m], "reference_id": ref})
+
+    def draw(key, *purpose):
+        return event_rng(config.seed, key, *purpose)
+
+    def create_shipment(order, qty, dispatch_day, day, lead, key, attempt=0,
+                        parent=None, receipt=None, rejection=None, returned=None):
+        shipment_id = f"V2SHP{len(shipments)+1:06d}"
+        shipment = {"shipment_id": shipment_id, "po_id": order["po_id"],
+                    "material_id": order["material_id"], "qty_kg": qty,
+                    "planned_dispatch": dispatch_day.date().isoformat(), "dispatch_date": None,
+                    "arrival_date": None, "status": "PLANNED", "supplier_id": order["supplier_id"],
+                    "lead_days": lead, "delivery_attempts": 0,
+                    "shipment_kind": "REPLACEMENT" if attempt else "ORIGINAL",
+                    "replacement_attempt": attempt, "replaces_shipment_id": parent,
+                    "replaces_receipt_id": receipt, "rejection_id": rejection,
+                    "return_id": returned, "random_key": key}
+        shipments.append(shipment)
+        shipment_by_id[shipment_id] = shipment
+        dispatch_queue[dispatch_day].append(shipment_id)
+        event(shipment_id, day, "CREATED", qty)
 
     for m in materials:
         transaction(m, start, "OPENING", stock[m], "")
@@ -85,11 +107,14 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
             return
         capacity_used[key] += quantity
         oid = f"V2PO{len(orders)+1:06d}"
-        cancelled = (quantity * float(rng.choice([.25, 1.0]))
-                     if rng.random() < config.cancellation_probability else 0.0)
+        key = f"{m}:{day.date().isoformat()}"
+        cancel_rng = draw(key, "cancellation")
+        cancelled = (quantity * float(cancel_rng.choice([.25, 1.0]))
+                     if cancel_rng.random() < config.cancellation_probability else 0.0)
         order = {"po_id": oid, "material_id": m, "supplier_id": sid, "order_date": day.date().isoformat(),
                  "ordered_kg": quantity, "cancelled_kg": cancelled, "received_kg": 0.0,
                  "outstanding_kg": quantity-cancelled, "unit_price_inr": float(term.unit_price_inr),
+                 "accepted_kg": 0.0, "replacement_dispatched_kg": 0.0,
                  "source_policy": "SIMULATION_LISTED_UNVERIFIED"}
         orders.append(order)
         order_by_id[oid] = order
@@ -97,23 +122,36 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
         lead = int(term.lead_time_days)
         dispatch = day + timedelta(days=max(1, lead//3))
         remaining = quantity-cancelled
-        lots = ([remaining*.6, remaining*.4] if rng.random() < config.partial_probability else [remaining])
+        lots = ([remaining*.6, remaining*.4] if draw(key, "split").random() < config.partial_probability else [remaining])
         for wave, lot_qty in enumerate(lots):
+            load_index = 0
             while lot_qty > 1e-7:
                 load = min(max_load, lot_qty)
                 lot_qty -= load
                 dispatch_day = dispatch + timedelta(days=wave*2)
-                shipment_id = f"V2SHP{len(shipments)+1:06d}"
-                shipment = {"shipment_id": shipment_id, "po_id": oid, "material_id": m, "qty_kg": load,
-                            "planned_dispatch": dispatch_day.date().isoformat(), "dispatch_date": None,
-                            "arrival_date": None, "status": "PLANNED", "supplier_id": sid,
-                            "lead_days": lead, "delivery_attempts": 0}
-                shipments.append(shipment)
-                shipment_by_id[shipment_id] = shipment
-                dispatch_queue[dispatch_day].append(shipment_id)
-                event(shipment_id, day, "CREATED", load)
+                create_shipment(order, load, dispatch_day, day, lead, f"{key}:{wave}:{load_index}")
+                load_index += 1
 
     for i, day in enumerate(days):
+        # Rejected goods never enter stock. A return authorization can trigger
+        # a separately linked replacement without creating a new PO.
+        for rejection in rejection_queue.pop(day, []):
+            original = shipment_by_id[rejection["shipment_id"]]
+            ret = {"return_id": f"RET{len(returns)+1:06d}", "receipt_id": rejection["receipt_id"],
+                   "material_id": original["material_id"], "date": day.date().isoformat(),
+                   "qty_kg": rejection["qty_kg"], "return_kind": "REJECTED",
+                   "rejection_id": rejection["rejection_id"]}
+            returns.append(ret)
+            event(original["shipment_id"], day, "REJECTED_RETURN", ret["qty_kg"])
+            attempt = original["replacement_attempt"] + 1
+            if attempt <= config.max_replacement_attempts:
+                order = order_by_id[original["po_id"]]
+                qty = ret["qty_kg"]
+                inbound[original["material_id"]] += qty
+                order["replacement_dispatched_kg"] += qty
+                create_shipment(order, qty, day, day, original["lead_days"],
+                                original["random_key"] + ":R", attempt, original["shipment_id"],
+                                rejection["receipt_id"], rejection["rejection_id"], ret["return_id"])
         for rid in return_queue.pop(day, []):
             receipt = rid
             m = receipt["material_id"]
@@ -121,36 +159,49 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
             if qty > 0:
                 stock[m] -= qty
                 ret = {"return_id": f"RET{len(returns)+1:06d}", "receipt_id": receipt["receipt_id"],
-                       "material_id": m, "date": day.date().isoformat(), "qty_kg": qty}
+                       "material_id": m, "date": day.date().isoformat(), "qty_kg": qty,
+                       "return_kind": "ACCEPTED", "rejection_id": None}
                 returns.append(ret)
                 transaction(m, day, "SUPPLIER_RETURN", -qty, ret["return_id"])
         for sid in arrival_queue.pop(day, []):
             sh = shipment_by_id[sid]
             m, qty = sh["material_id"], sh["qty_kg"]
             sh["delivery_attempts"] += 1
-            if sh["delivery_attempts"] == 1 and rng.random() < config.delivery_retry_probability:
+            if sh["delivery_attempts"] == 1 and draw(sh["random_key"], "delivery_retry").random() < config.delivery_retry_probability:
                 sh["status"] = "RETRY_PENDING"
                 arrival_queue[day+timedelta(days=config.retry_delay_days)].append(sid)
                 event(sid, day, "DELIVERY_ATTEMPT_FAILED", qty)
                 continue
             rate = min(1, config.rejection_rate * (4 if quality and event_start <= day < event_end else 1))
-            rejected = qty * float(rng.uniform(.15, 1)) if rng.random() < rate else 0.0
+            quality_rng = draw(sh["random_key"], "quality")
+            rejected = qty * float(quality_rng.uniform(.15, 1)) if quality_rng.random() < rate else 0.0
             accepted = qty-rejected
             receipt = {"receipt_id": f"V2GR{len(receipts)+1:06d}", "shipment_id": sid, "po_id": sh["po_id"],
                        "material_id": m, "date": day.date().isoformat(), "received_kg": qty,
-                       "accepted_kg": accepted, "rejected_kg": rejected, "proposed_return_kg": 0.0}
+                       "accepted_kg": accepted, "rejected_kg": rejected, "proposed_return_kg": 0.0,
+                       "receipt_kind": sh["shipment_kind"]}
             receipts.append(receipt)
             stock[m] += accepted
             inbound[m] -= qty
             order = order_by_id[sh["po_id"]]
-            order["received_kg"] += qty
-            order["outstanding_kg"] -= qty
+            if sh["shipment_kind"] == "ORIGINAL":
+                order["received_kg"] += qty
+                order["outstanding_kg"] -= qty
+            order["accepted_kg"] += accepted
             sh["status"] = "DELIVERED"
             sh["arrival_date"] = day.date().isoformat()
             event(sid, day, "ARRIVED", qty)
             transaction(m, day, "RECEIPT", accepted, receipt["receipt_id"])
-            if rng.random() < config.return_probability and accepted > 0:
-                receipt["proposed_return_kg"] = accepted * float(rng.uniform(.01, .1))
+            if rejected > 0:
+                rejection = {"rejection_id": f"REJ{len(rejection_events)+1:06d}",
+                             "shipment_id": sid, "receipt_id": receipt["receipt_id"],
+                             "po_id": sh["po_id"], "qty_kg": rejected, "date": day.date().isoformat()}
+                rejection_events.append(rejection)
+                event(sid, day, "REJECTED", rejected)
+                rejection_queue[day+timedelta(days=config.replacement_delay_days)].append(rejection)
+            return_rng = draw(sh["random_key"], "accepted_return")
+            if return_rng.random() < config.return_probability and accepted > 0:
+                receipt["proposed_return_kg"] = accepted * float(return_rng.uniform(.01, .1))
                 return_queue[day+timedelta(days=2)].append(receipt)
 
         # A shipment waits in the queue when all feasible vehicles are occupied.
@@ -168,8 +219,9 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
             km = float(distance[sh["supplier_id"]])
             if not np.isfinite(km) or km < 0:
                 raise ValueError("Invalid estimated distance")
-            rain = float(rng.gamma(.8, 18)) if day.month in (6, 7, 8, 9) else float(rng.gamma(.5, 2))
-            traffic = float(rng.lognormal(0, .08) * (1 + rain*.004))
+            weather_rng = draw(str(sh["supplier_id"]), day.date().isoformat(), "weather")
+            rain = float(weather_rng.gamma(.8, 18)) if day.month in (6, 7, 8, 9) else float(weather_rng.gamma(.5, 2))
+            traffic = float(weather_rng.lognormal(0, .08) * (1 + rain*.004))
             drive = max(1, ceil(km / 350 * traffic))
             delay = config.extra_transit_days if transport and event_start <= day < event_end else 0
             arrival = day + timedelta(days=max(drive, sh["lead_days"] - sh["lead_days"]//3) + delay)
@@ -219,6 +271,7 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
             "requirements": requirements, "purchase_orders": pd.DataFrame(orders),
             "shipments": pd.DataFrame(shipments), "receipts": pd.DataFrame(receipts),
             "returns": pd.DataFrame(returns), "shipment_events": pd.DataFrame(events),
+            "rejection_events": pd.DataFrame(rejection_events),
             "vehicle_trips": pd.DataFrame(trips), "reservations": pd.DataFrame(allocations),
             "inventory_transactions": pd.DataFrame(tx), "inventory_snapshots": pd.DataFrame(snapshots),
             "consumption": pd.DataFrame(consumption)}
@@ -239,4 +292,6 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
     for name, columns in empty_columns.items():
         if tables[name].empty:
             tables[name] = pd.DataFrame(columns=columns)
+    if tables["rejection_events"].empty:
+        tables["rejection_events"] = pd.DataFrame(columns=["rejection_id", "shipment_id", "receipt_id", "po_id", "qty_kg", "date"])
     return tables

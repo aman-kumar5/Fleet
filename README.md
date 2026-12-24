@@ -1,54 +1,78 @@
 # KOHLER SupplyChainIQ
 
-An evidence-oriented supply-chain intelligence prototype. Master identities and listed relationships come from the supplied workbook. Operational data is synthetic and must not be presented as actual KOHLER performance.
+An evidence-oriented supply-chain intelligence prototype. The frozen workbook supplies master identities and listed relationships. Operational quantities, events and locations are synthetic.
 
-## Current milestone
+## Run the control tower
 
-The repository includes a frozen baseline, audit reports, a versioned V2 generator, reconciliation tests, a PostgreSQL migration and initial supplier, inventory and dashboard APIs. The Figma desktop reference is linked in [Design handoff](docs/DESIGN_HANDOFF.md).
+Start the backend as described below. In another terminal, install and start the frontend.
 
-The frontend, trained models, optimization services and Ollama integration are not implemented. Live PostgreSQL integration remains to be verified in an environment with PostgreSQL available.
+    cd frontend
+    npm ci
+    npm run dev
 
-## Verify locally
+Open http://localhost:5173. Vite proxies API requests to port 8000. The 14 responsive routes share navigation, typography, status indicators, tables, charts and evidence sheets. The interface labels prototype data and uses a locally bundled geographic map.
 
-Install the dependencies in a Python virtual environment using `python -m pip install -r requirements.txt`.
+For a disposable demonstration database, set PG_BIN to the PostgreSQL 16 executable directory and run `python -m scripts.run_demo` from the repository root after installing frontend dependencies. Stop it with Ctrl+C. This imports historical data into a temporary cluster and starts both servers.
 
-```text
-python audit_tools/audit_dataset.py
-python -m pytest tests audit_tools/test_data_access.py -q
-python -m alembic upgrade head --sql
-```
+## Run the backend
 
-The SQL command renders PostgreSQL migration SQL without connecting to a server. API tests ingest the real supplied baseline into a test-only SQLite database and exercise the SQLAlchemy repositories.
-
-## Generate a new V2 run
+Create a Python environment and install the declared dependencies.
 
 ```text
-python -m supplychainiq.generation.run --output data/generated/my_run --seed 42 --scenario BASELINE
+python -m pip install -r requirements.txt
 ```
 
-Choose a new output directory for each run. Available scenarios include HIGH_DEMAND, SUPPLIER_DISRUPTION, TRANSPORT_DISRUPTION, QUALITY_ISSUE, FUEL_COST_INCREASE and COMBINED_DISRUPTION. Configuration can be supplied with `--config path.json`. See [Simulation methodology](docs/SIMULATION_METHODOLOGY.md).
-
-The checked runs are `data/generated/v2_2_1_baseline_seed42` and `data/generated/v2_2_1_combined_seed42`. Earlier generated directories are superseded development runs. Use the 2.2.1 runs for review.
-
-## PostgreSQL and API
-
-Set `POSTGRES_PASSWORD` for the local Compose database and set `DATABASE_URL` to its SQLAlchemy PostgreSQL URL using the psycopg driver. Then run
+Set `POSTGRES_PASSWORD` to a local password and `DATABASE_URL` to the matching SQLAlchemy URL using the `postgresql+psycopg` driver. Keep credentials outside the repository. Then run
 
 ```text
 docker compose up -d postgres
 python -m alembic upgrade head
 python -m supplychainiq.db.ingest
+python -m supplychainiq.db.ingest_evidence
 python -m uvicorn supplychainiq.api:app --reload
 ```
 
-The API documentation is available at `http://localhost:8000/docs`. The initial ingestion loads the historical baseline. V2 ingestion is planned.
+Open `http://localhost:8000/docs` for the API. The evidence ingestion step imports historical operational records for logistics, quality and procurement views.
 
-## Documentation
+## Generate and ingest V2
 
-* [Project audit](docs/PROJECT_AUDIT.md)
+Choose a new output directory for each run.
+
+```text
+python -m supplychainiq.generation.run --output data/generated/my_run --seed 42 --scenario BASELINE
+python -m supplychainiq.db.ingest_v2 --run data/generated/my_run --version v2-my-run
+```
+
+Select the registered version with the `dataset_version` query parameter. Ingestion validates source hashes, output hashes and reconciliation before writing. Historical master ingestion must run first. Repeating the same ingestion is safe.
+
+## Local assistant
+
+Start Ollama with the installed `qwen3.5:9b` model. Set `OLLAMA_MODEL` and `OLLAMA_URL` if your local configuration differs. The chat endpoint uses validated business tools and returns evidence-backed answers. It cannot place orders.
+
+## Verification
+
+From `frontend`, run `npm run build` and `npm run test:e2e`. Playwright starts or reuses the local demo. Set `PLAYWRIGHT_CHROME=1` to use installed Chrome, and provide `PG_BIN` if the demo must start its own database. Set `RUN_OLLAMA_E2E=1` with Ollama running to exercise the live assistant evidence test.
+
+```text
+python audit_tools/audit_dataset.py
+python -m pytest -q
+python -m alembic upgrade head --sql
+python -m scripts.verify_generation --report reports/generation_reconciliation/v2_3_seed42.json
+python -m scripts.verify_ollama
+```
+
+The PostgreSQL integration test requires a disposable instance. Set `PG_BIN` to a PostgreSQL 16 executable directory and run `python scripts/run_postgres_integration.py`. The script initializes, starts and stops its own temporary cluster. Normal pytest runs skip that test without a configured instance.
+
+## Status
+
+The backend and responsive control tower are implemented as a prototype. The frontend follows the written design handoff. Approved Figma frames or screenshots are still needed to verify visual parity. See [the implementation report](docs/FINAL_IMPLEMENTATION_REPORT.md), [known limitations](docs/KNOWN_LIMITATIONS.md) and [the roadmap](docs/IMPLEMENTATION_ROADMAP.md).
+
+## References
+
+* [Implementation verification](docs/IMPLEMENTATION_VERIFICATION.md)
+* [Defect register](docs/DEFECT_REGISTER.md)
 * [Data audit](docs/DATA_AUDIT.md)
-* [Data dictionary](docs/DATA_DICTIONARY.md)
-* [Data semantics](docs/DATA_GENERATION_SEMANTICS.md)
-* [Database schema](docs/DATABASE_SCHEMA.md)
-* [API documentation](docs/API_DOCUMENTATION.md)
-* [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+* [Generation semantics](docs/DATA_GENERATION_SEMANTICS.md)
+* [Simulation methodology](docs/SIMULATION_METHODOLOGY.md)
+* [Design handoff](docs/DESIGN_HANDOFF.md)
+* [Implemented design system](docs/DESIGN_SYSTEM.md)

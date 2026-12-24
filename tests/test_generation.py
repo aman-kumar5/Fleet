@@ -4,6 +4,7 @@ import pandas as pd
 from supplychainiq.generation.config import GenerationConfig, SCENARIOS
 from supplychainiq.generation.simulator import simulate
 from supplychainiq.generation.reconciliation import reconcile
+from supplychainiq.generation.random_inputs import event_rng
 
 
 def fixture():
@@ -63,6 +64,36 @@ class GenerationTests(unittest.TestCase):
         inputs["opening"] = {1:-1}
         with self.assertRaises(ValueError):
             simulate(self.config, **inputs)
+
+    def test_linked_replacements_preserve_original_procurement(self):
+        config = replace(self.config, rejection_rate=1, return_probability=0,
+                         cancellation_probability=0, delivery_retry_probability=0,
+                         max_replacement_attempts=2)
+        tables = simulate(config, **fixture())
+        checks = reconcile(tables)
+        self.assertTrue(all(c["status"] == "PASS" for c in checks), checks)
+        ships = tables["shipments"]
+        replacements = ships[ships.shipment_kind.eq("REPLACEMENT")]
+        self.assertEqual(set(replacements.replacement_attempt), {1, 2})
+        self.assertTrue(replacements.replaces_receipt_id.isin(tables["receipts"].receipt_id).all())
+        self.assertTrue(replacements.return_id.isin(tables["returns"].return_id).all())
+        self.assertTrue(tables["returns"].return_kind.eq("REJECTED").all())
+        broken = {k: v.copy() for k, v in tables.items()}
+        broken["shipments"].loc[replacements.index[0], "replaces_receipt_id"] = "missing"
+        self.assertTrue(any(c["status"] == "FAIL" for c in reconcile(broken)))
+
+    def test_paired_inputs_are_independent_of_scenario_branch(self):
+        baseline = simulate(self.config, **fixture())
+        transport = simulate(replace(self.config, scenario="TRANSPORT_DISRUPTION"), **fixture())
+        pd.testing.assert_frame_equal(baseline["production_daily"], transport["production_daily"])
+        a = baseline["vehicle_trips"]
+        b = transport["vehicle_trips"]
+        common = a.merge(b, on=["vehicle_id", "dispatch_date"], suffixes=("_a", "_b"))
+        self.assertGreater(len(common), 0)
+        self.assertTrue((common.simulated_rain_mm_a == common.simulated_rain_mm_b).all())
+        self.assertTrue((common.simulated_traffic_index_a == common.simulated_traffic_index_b).all())
+        self.assertNotEqual(event_rng(7, "a").random(), event_rng(8, "a").random())
+        self.assertEqual(event_rng(7, "a").random(), event_rng(7, "a").random())
 
 
 if __name__ == "__main__":
