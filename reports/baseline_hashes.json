@@ -1,0 +1,203 @@
+{
+  "archive": {
+    "file": "supplychain_iq_data_and_scripts.zip",
+    "sha256": "0e19ea0e2ecc1758c17c08059e18a359680f86e8b6ed4e256d0469b75b4ab6be"
+  },
+  "files": [
+    {
+      "file": "data/ground_truth/supplier_latent.csv",
+      "bytes": 2261,
+      "sha256": "8b0134b280cece7a9825cf0b6b169a1c78a224f00993af29364f0c44174567f0"
+    },
+    {
+      "file": "data/manifest.json",
+      "bytes": 1571,
+      "sha256": "362eb2374f0f818e8ada19e05dfda677a3bc01fb056ddbe55a09557c92f8016d"
+    },
+    {
+      "file": "data/master/data_quality_flags.csv",
+      "bytes": 863,
+      "sha256": "8a2ee72420062207487f7183a23f78f01d1b22889233246cc5620518664f4f47"
+    },
+    {
+      "file": "data/master/material_suppliers.csv",
+      "bytes": 3303,
+      "sha256": "1762eae04e5aa694491ae468324383c6ced87e16d0be79a2374b5eeafd5ec225"
+    },
+    {
+      "file": "data/master/materials.csv",
+      "bytes": 4524,
+      "sha256": "2e858f8ed7f3525d8dc72ff4f2fbae3b2a212d91ea3dbf9fb12f7c518a363e2b"
+    },
+    {
+      "file": "data/master/suppliers.csv",
+      "bytes": 2215,
+      "sha256": "2860fced78d17af3106e7b49303b5dfc83c7f0e0f2ac998f48bc30cac68f7d9d"
+    },
+    {
+      "file": "data/raw/India_ZRAW_Material_Supplier_Master.xlsx",
+      "bytes": 13480,
+      "sha256": "8b4a33d261d375d3d172cddd90464697ff5542cd1c719d6a5926eba9538d06e8"
+    },
+    {
+      "file": "data/simulation_entities/sim_material_suppliers.csv",
+      "bytes": 5394,
+      "sha256": "a7665836855915a2e479fca427d61383558c9578d75c4792de194e64464159a7"
+    },
+    {
+      "file": "data/simulation_entities/sim_suppliers.csv",
+      "bytes": 1411,
+      "sha256": "d81421d351fa96988c078382d20681e86c8002f5b34e4e87765bd5764bbed689"
+    },
+    {
+      "file": "data/synthetic/bill_of_materials.csv",
+      "bytes": 20880,
+      "sha256": "1292b348a2a81c58ee1bff59f6643a9b098f15e5c5762f63daad86f1bb152283"
+    },
+    {
+      "file": "data/synthetic/delivery_events.csv",
+      "bytes": 312643,
+      "sha256": "22db0b6864167f63ccf9a09125e611814a153cc5049aedb58a914bb028a87006"
+    },
+    {
+      "file": "data/synthetic/disruption_events.csv",
+      "bytes": 2149,
+      "sha256": "178590cdf24c9c81c0d5cd419b6d6a718edb15a5ef83d538ab656bc43c7abce8"
+    },
+    {
+      "file": "data/synthetic/goods_receipts.csv",
+      "bytes": 295443,
+      "sha256": "f07987a421b78669449102405835f15d2c81a7308a5bba8cef938e4febb9d3eb"
+    },
+    {
+      "file": "data/synthetic/inventory_current.csv",
+      "bytes": 5895,
+      "sha256": "f89d09c8c0e2d06f057d3b2ef56fa488f1711d6a0eb19b7801e25f7d7899d940"
+    },
+    {
+      "file": "data/synthetic/inventory_monthly_snapshot.csv",
+      "bytes": 178775,
+      "sha256": "b2abea1298ed16e965d908be541d6f099f9747cfd579a3402f5f74368bfc82cc"
+    },
+    {
+      "file": "data/synthetic/inventory_transactions.csv",
+      "bytes": 5127032,
+      "sha256": "957f6c5332b96af1bab6f3688c3c75af607fd1211dcf3471c1d3ace717937155"
+    },
+    {
+      "file": "data/synthetic/locations.csv",
+      "bytes": 5241,
+      "sha256": "c53e24e160f108af582ff1b4e1305dd4e76ec949c411d1f00595bbcb4dbed002"
+    },
+    {
+      "file": "data/synthetic/material_attributes.csv",
+      "bytes": 6676,
+      "sha256": "0eec1f871066b76e7573a4f33340dbb33f02f0fea94c44e9de44db37b1e30898"
+    },
+    {
+      "file": "data/synthetic/material_consumption.csv",
+      "bytes": 4601953,
+      "sha256": "f7412cdaa617d5c4e6e3506d803fcf6f6778e3fa468701739137c03bf8e74a72"
+    },
+    {
+      "file": "data/synthetic/production_plan.csv",
+      "bytes": 7234,
+      "sha256": "da506fa1c27c1d55bec03c4fa779137cbc377e7cb70e1673b291f81101019d3d"
+    },
+    {
+      "file": "data/synthetic/products.csv",
+      "bytes": 233,
+      "sha256": "dc34d21f7c0e81bd5c75abd4b126cdeb16ed31f4813101fa4a759d4c553fdc6b"
+    },
+    {
+      "file": "data/synthetic/purchase_order_lines.csv",
+      "bytes": 314290,
+      "sha256": "1760524d4a756aea7e73ef003ea7d82a55c3ca47cc01676e17c13210a0561c89"
+    },
+    {
+      "file": "data/synthetic/purchase_orders.csv",
+      "bytes": 113415,
+      "sha256": "14ec41db9ee60e103d76721ee6f1c8d93e3ed10f5881c2b3c4e6a79361bbaef2"
+    },
+    {
+      "file": "data/synthetic/quality_inspections.csv",
+      "bytes": 159537,
+      "sha256": "05dbd37d1d5777e7e7d10b67d5b228d30b71ba9eeb4716ec6a447f730b7ed786"
+    },
+    {
+      "file": "data/synthetic/routes.csv",
+      "bytes": 4553,
+      "sha256": "ef5a3f81df5f093ccd229bb2fadba44c259f848a7e6334c676dae6bc551130c5"
+    },
+    {
+      "file": "data/synthetic/shipments.csv",
+      "bytes": 434083,
+      "sha256": "31a64713fc6f02f82585863925b445b28e92ddb2c34867439c67dc9a284a02dd"
+    },
+    {
+      "file": "data/synthetic/supplier_material_terms.csv",
+      "bytes": 7249,
+      "sha256": "f743ec674c95b7a162aebacd8a214671d0942e21bb05889b912e94814fd82034"
+    },
+    {
+      "file": "data/synthetic/supplier_performance_monthly.csv",
+      "bytes": 84793,
+      "sha256": "56440ee386718ad6e380a7e14cf46ef7c340e8f8c8e3ed7f3637e75e6e4599a9"
+    },
+    {
+      "file": "data/synthetic/supplier_price_history.csv",
+      "bytes": 63707,
+      "sha256": "ff73b64bf95f2db27fce09732231ad7fdb34d278956c4697c83d57f22439efcc"
+    },
+    {
+      "file": "data/synthetic/supplier_profile.csv",
+      "bytes": 2901,
+      "sha256": "4c347b8ec38aa81fe43e18d2d8089997df2b3aa0e516eb38214f4be7565c976b"
+    },
+    {
+      "file": "data/synthetic/trip_shipments.csv",
+      "bytes": 129887,
+      "sha256": "cbdba19a99ffc26f8fb27d626db96db5f9c91ed99000610b8dc6f8264bd685b9"
+    },
+    {
+      "file": "data/synthetic/vehicle_trips.csv",
+      "bytes": 507386,
+      "sha256": "579f88558f467dde21b772434631325fef486abf557f0a082e4f82e652f88054"
+    },
+    {
+      "file": "data/synthetic/vehicles.csv",
+      "bytes": 2619,
+      "sha256": "8ce7e640cbd94123ca7f6693ddbdc5fe230d7fbaf2859685409af2fcce1679a1"
+    },
+    {
+      "file": "data/synthetic/weather_traffic_daily.csv",
+      "bytes": 57814,
+      "sha256": "3d3bc1721e796ad92b11c4b1066bf4177ba801f3a0e61788083e9a04891a8a5f"
+    },
+    {
+      "file": "detail.md",
+      "bytes": 35285,
+      "sha256": "a9bcb4f7faa4a474a7e06ddfd477e3640dc4a7e448c1efe958db7fdd2c02d16a"
+    },
+    {
+      "file": "README.md",
+      "bytes": 254,
+      "sha256": "e06efaf015d7504fa5199825dbb763ab7c69138421ce28840054a16a3ba1b59e"
+    },
+    {
+      "file": "scripts/build_dictionary.py",
+      "bytes": 2729,
+      "sha256": "72e3dfee4379005dfbfed9eeb26e7c924893692fecd3ec830c5823d3f3d1a2a6"
+    },
+    {
+      "file": "scripts/generate_synthetic_data.py",
+      "bytes": 25049,
+      "sha256": "2dbc88222e653c871fd752ba1a5660d6e0cb3b3a231dc09b30e7934304ee8e58"
+    },
+    {
+      "file": "scripts/validate_data.py",
+      "bytes": 3698,
+      "sha256": "445de38dd1039acd9b450c90a9ae8755176c6b47a047c069c6d199b1c8ea7876"
+    }
+  ]
+}

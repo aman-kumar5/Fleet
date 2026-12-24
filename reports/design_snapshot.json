@@ -1,0 +1,609 @@
+{
+  "asOf": "2026-12-23",
+  "materials": 112,
+  "suppliers": 49,
+  "pairs": 121,
+  "singleSource": 103,
+  "lowCover": 35,
+  "zeroStock": 8,
+  "inventoryValue": 52577881.42797999,
+  "stockKg": 1548032.253,
+  "unmetKg": 26702.815,
+  "demandKg": 1795229.28,
+  "fleet": 48,
+  "trips": 1080,
+  "utilization": 85.18718425925927,
+  "emptyPct": 46.25453865739622,
+  "arrivals": 1341,
+  "late": 362,
+  "onTime": 73.00521998508576,
+  "openLines": 51,
+  "activeDisruptions": [
+    {
+      "event_id": "DIS022",
+      "event_type": "SUPPLIER_OUTAGE",
+      "description": "Active at as-of date (demo scenario)"
+    }
+  ],
+  "riskMaterials": [
+    {
+      "material_id": 1340890,
+      "material_description": "SCO3958 RED",
+      "category_inferred": "STAIN",
+      "cover": 0.0,
+      "available": 0.0,
+      "daily": 0.88,
+      "suppliers": [
+        193269
+      ]
+    },
+    {
+      "material_id": 1352300,
+      "material_description": "PURPLE STAIN SC07789",
+      "category_inferred": "STAIN",
+      "cover": 0.0,
+      "available": 0.0,
+      "daily": 4.65,
+      "suppliers": [
+        193269
+      ]
+    },
+    {
+      "material_id": 1384207,
+      "material_description": "MAROON STAIN GNQ01196P (SC11637)",
+      "category_inferred": "STAIN",
+      "cover": 0.0,
+      "available": 0.0,
+      "daily": 2.13,
+      "suppliers": [
+        193269
+      ]
+    },
+    {
+      "material_id": 1374371,
+      "material_description": "TERRA COTTA BROWN-SCO-9675 (GNQ01090P)",
+      "category_inferred": "STAIN",
+      "cover": 0.0,
+      "available": 0.0,
+      "daily": 10.55,
+      "suppliers": [
+        193269
+      ]
+    },
+    {
+      "material_id": 1340892,
+      "material_description": "SCO3954 YELLOW",
+      "category_inferred": "PROCESS_ADDITIVE",
+      "cover": 0.0,
+      "available": 0.0,
+      "daily": 16.56,
+      "suppliers": [
+        193269
+      ]
+    },
+    {
+      "material_id": 1340891,
+      "material_description": "SCO3965 BLUE",
+      "category_inferred": "STAIN",
+      "cover": 0.0,
+      "available": 0.0,
+      "daily": 10.34,
+      "suppliers": [
+        193269
+      ]
+    },
+    {
+      "material_id": 1352299,
+      "material_description": "LIGHT GRAY STAIN SC07809(CODE:GNQ00897P)",
+      "category_inferred": "STAIN",
+      "cover": 0.0,
+      "available": 0.0,
+      "daily": 8.07,
+      "suppliers": [
+        193269
+      ]
+    },
+    {
+      "material_id": 1529230,
+      "material_description": "BLACK STAIN CD-136/22",
+      "category_inferred": "STAIN",
+      "cover": 0.0,
+      "available": 0.0,
+      "daily": 9.67,
+      "suppliers": [
+        213931
+      ]
+    }
+  ],
+  "suppliersTop": [
+    {
+      "supplier_id": 193269,
+      "supplier_name": "TORRECID INDIA PVT LTD",
+      "receipts": 140,
+      "ontime": 72.86,
+      "reject": 0.0
+    },
+    {
+      "supplier_id": 213931,
+      "supplier_name": "CERADECOR INDIA PVT LTD",
+      "receipts": 110,
+      "ontime": 52.73,
+      "reject": 0.0
+    },
+    {
+      "supplier_id": 201494,
+      "supplier_name": "Colorobbia Chemicals India Pvt ltd",
+      "receipts": 81,
+      "ontime": 87.65,
+      "reject": 0.91
+    },
+    {
+      "supplier_id": 201421,
+      "supplier_name": "Aloft Specialities LLP",
+      "receipts": 80,
+      "ontime": 86.25,
+      "reject": 0.25
+    },
+    {
+      "supplier_id": 216657,
+      "supplier_name": "Lamberti India Private Ltd",
+      "receipts": 68,
+      "ontime": 88.24,
+      "reject": 0.61
+    },
+    {
+      "supplier_id": 168190,
+      "supplier_name": "RAVAL ENTERPRISE",
+      "receipts": 52,
+      "ontime": 76.92,
+      "reject": 0.0
+    },
+    {
+      "supplier_id": 161413,
+      "supplier_name": "S.G.Minerals",
+      "receipts": 51,
+      "ontime": 56.86,
+      "reject": 0.0
+    },
+    {
+      "supplier_id": 210204,
+      "supplier_name": "JL DAGA MINES AND MINERALS PVT. LTD",
+      "receipts": 45,
+      "ontime": 66.67,
+      "reject": 0.0
+    }
+  ],
+  "categories": [
+    {
+      "category_inferred": "CLAY_KAOLIN",
+      "materials": 24,
+      "value": 24272476.96
+    },
+    {
+      "category_inferred": "GLAZE_MINERAL",
+      "materials": 13,
+      "value": 11734464.01
+    },
+    {
+      "category_inferred": "STAIN",
+      "materials": 42,
+      "value": 5434176.86
+    },
+    {
+      "category_inferred": "FELDSPAR_QUARTZ",
+      "materials": 9,
+      "value": 5055431.2
+    },
+    {
+      "category_inferred": "PROCESS_ADDITIVE",
+      "materials": 12,
+      "value": 3301653.35
+    },
+    {
+      "category_inferred": "FRIT",
+      "materials": 9,
+      "value": 2399714.29
+    },
+    {
+      "category_inferred": "BIOCIDE",
+      "materials": 3,
+      "value": 379964.77
+    }
+  ],
+  "weeklyDemandKg": [
+    537861.8,
+    577998.3,
+    582590.7,
+    558677.7,
+    579273.8,
+    464146.4,
+    441946.5,
+    446741.6,
+    452446.4,
+    443469.3,
+    451247.0,
+    449775.7
+  ],
+  "weekLabels": [
+    "2026-09-28/2026-10-04",
+    "2026-10-05/2026-10-11",
+    "2026-10-12/2026-10-18",
+    "2026-10-19/2026-10-25",
+    "2026-10-26/2026-11-01",
+    "2026-11-02/2026-11-08",
+    "2026-11-09/2026-11-15",
+    "2026-11-16/2026-11-22",
+    "2026-11-23/2026-11-29",
+    "2026-11-30/2026-12-06",
+    "2026-12-07/2026-12-13",
+    "2026-12-14/2026-12-20"
+  ],
+  "openOrderedKg": 872325.0,
+  "qualityResults": {
+    "PASS": 3794,
+    "REJECT_PARTIAL": 59
+  },
+  "fleetGroups": {
+    "10T": 56.5,
+    "16T": 84.9,
+    "21T": 92.7,
+    "32T": 97.1
+  },
+  "coverGroups": {
+    "Zero available": 10,
+    "Under 10 days": 25,
+    "10 days or more": 75,
+    "No recent demand": 2
+  },
+  "routes": [
+    {
+      "route_id": "RT_LOC_S202902_202902",
+      "supplier_id": 202902,
+      "origin_location_id": "LOC_S202902",
+      "est_road_km": 1473.4
+    },
+    {
+      "route_id": "RT_LOC_S177192_177192",
+      "supplier_id": 177192,
+      "origin_location_id": "LOC_S177192",
+      "est_road_km": 1458.8
+    },
+    {
+      "route_id": "RT_LOC_S185945_185945",
+      "supplier_id": 185945,
+      "origin_location_id": "LOC_S185945",
+      "est_road_km": 959.1
+    },
+    {
+      "route_id": "RT_LOC_S208354_208354",
+      "supplier_id": 208354,
+      "origin_location_id": "LOC_S208354",
+      "est_road_km": 952.2
+    },
+    {
+      "route_id": "RT_LOC_S161413_161413",
+      "supplier_id": 161413,
+      "origin_location_id": "LOC_S161413",
+      "est_road_km": 947.5
+    },
+    {
+      "route_id": "RT_LOC_S210204_210204",
+      "supplier_id": 210204,
+      "origin_location_id": "LOC_S210204",
+      "est_road_km": 932.3
+    }
+  ],
+  "inTransit": [
+    {
+      "shipment_id": "SHP003882",
+      "po_line_id": "POL003882",
+      "qty_kg": 8000.0,
+      "dispatch_date": "2026-12-20",
+      "planned_arrival_date": "2026-12-23"
+    },
+    {
+      "shipment_id": "SHP003699",
+      "po_line_id": "POL003699",
+      "qty_kg": 81000.0,
+      "dispatch_date": "2026-12-21",
+      "planned_arrival_date": "2026-12-23"
+    },
+    {
+      "shipment_id": "SHP003702",
+      "po_line_id": "POL003702",
+      "qty_kg": 32000.0,
+      "dispatch_date": "2026-12-21",
+      "planned_arrival_date": "2026-12-23"
+    },
+    {
+      "shipment_id": "SHP003777",
+      "po_line_id": "POL003777",
+      "qty_kg": 425.0,
+      "dispatch_date": "2026-12-21",
+      "planned_arrival_date": "2026-12-22"
+    },
+    {
+      "shipment_id": "SHP003862",
+      "po_line_id": "POL003862",
+      "qty_kg": 53000.0,
+      "dispatch_date": "2026-12-21",
+      "planned_arrival_date": "2026-12-23"
+    },
+    {
+      "shipment_id": "SHP003853",
+      "po_line_id": "POL003853",
+      "qty_kg": 1600.0,
+      "dispatch_date": "2026-12-22",
+      "planned_arrival_date": "2026-12-24"
+    }
+  ],
+  "locations": [
+    {
+      "location_id": "LOC_PLANT",
+      "name": "Jhagadia plant (assumed destination)",
+      "lat": 21.7,
+      "lon": 73.15
+    },
+    {
+      "location_id": "LOC_HAZIRA",
+      "name": "Hazira port (assumed)",
+      "lat": 21.11,
+      "lon": 72.65
+    },
+    {
+      "location_id": "LOC_NHAVA",
+      "name": "Nhava Sheva port (assumed)",
+      "lat": 18.95,
+      "lon": 72.95
+    },
+    {
+      "location_id": "LOC_S159518",
+      "name": "Site of supplier 159518 (fictional)",
+      "lat": 28.025,
+      "lon": 73.4
+    },
+    {
+      "location_id": "LOC_S164410",
+      "name": "Site of supplier 164410 (fictional)",
+      "lat": 23.008,
+      "lon": 72.536
+    },
+    {
+      "location_id": "LOC_S161413",
+      "name": "Site of supplier 161413 (fictional)",
+      "lat": 17.439,
+      "lon": 78.58
+    },
+    {
+      "location_id": "LOC_S234221",
+      "name": "Site of supplier 234221 (fictional)",
+      "lat": 18.539,
+      "lon": 73.869
+    },
+    {
+      "location_id": "LOC_S219114",
+      "name": "Site of supplier 219114 (fictional)",
+      "lat": 23.212,
+      "lon": 69.619
+    },
+    {
+      "location_id": "LOC_S168598",
+      "name": "Site of supplier 168598 (fictional)",
+      "lat": 23.083,
+      "lon": 72.542
+    },
+    {
+      "location_id": "LOC_S173882",
+      "name": "Site of supplier 173882 (fictional)",
+      "lat": 24.546,
+      "lon": 73.723
+    },
+    {
+      "location_id": "LOC_S242234",
+      "name": "Site of supplier 242234 (fictional)",
+      "lat": 19.081,
+      "lon": 72.918
+    },
+    {
+      "location_id": "LOC_S168190",
+      "name": "Site of supplier 168190 (fictional)",
+      "lat": 23.282,
+      "lon": 69.598
+    },
+    {
+      "location_id": "LOC_S167892",
+      "name": "Site of supplier 167892 (fictional)",
+      "lat": 22.172,
+      "lon": 73.215
+    },
+    {
+      "location_id": "LOC_S194114",
+      "name": "Site of supplier 194114 (fictional)",
+      "lat": 22.946,
+      "lon": 72.539
+    },
+    {
+      "location_id": "LOC_S209064",
+      "name": "Site of supplier 209064 (fictional)",
+      "lat": 23.283,
+      "lon": 69.591
+    },
+    {
+      "location_id": "LOC_S222018",
+      "name": "Site of supplier 222018 (fictional)",
+      "lat": 26.017,
+      "lon": 74.186
+    },
+    {
+      "location_id": "LOC_S167592",
+      "name": "Site of supplier 167592 (fictional)",
+      "lat": 19.25,
+      "lon": 72.814
+    },
+    {
+      "location_id": "LOC_S201421",
+      "name": "Site of supplier 201421 (fictional)",
+      "lat": 18.422,
+      "lon": 73.758
+    },
+    {
+      "location_id": "LOC_S208354",
+      "name": "Site of supplier 208354 (fictional)",
+      "lat": 17.424,
+      "lon": 78.613
+    },
+    {
+      "location_id": "LOC_S164160",
+      "name": "Site of supplier 164160 (fictional)",
+      "lat": 22.932,
+      "lon": 70.758
+    },
+    {
+      "location_id": "LOC_S168799",
+      "name": "Site of supplier 168799 (fictional)",
+      "lat": 18.516,
+      "lon": 73.793
+    },
+    {
+      "location_id": "LOC_S182458",
+      "name": "Site of supplier 182458 (fictional)",
+      "lat": 26.884,
+      "lon": 75.87
+    },
+    {
+      "location_id": "LOC_S159971",
+      "name": "Site of supplier 159971 (fictional)",
+      "lat": 19.098,
+      "lon": 73.081
+    },
+    {
+      "location_id": "LOC_S188607",
+      "name": "Site of supplier 188607 (fictional)",
+      "lat": 25.997,
+      "lon": 74.232
+    },
+    {
+      "location_id": "LOC_S177192",
+      "name": "Site of supplier 177192 (fictional)",
+      "lat": 17.725,
+      "lon": 83.19
+    },
+    {
+      "location_id": "LOC_S166277",
+      "name": "Site of supplier 166277 (fictional)",
+      "lat": 18.548,
+      "lon": 73.864
+    },
+    {
+      "location_id": "LOC_S242306",
+      "name": "Site of supplier 242306 (fictional)",
+      "lat": 23.161,
+      "lon": 69.765
+    },
+    {
+      "location_id": "LOC_S216657",
+      "name": "Site of supplier 216657 (fictional)",
+      "lat": 18.49,
+      "lon": 73.719
+    },
+    {
+      "location_id": "LOC_S181785",
+      "name": "Site of supplier 181785 (fictional)",
+      "lat": 24.627,
+      "lon": 73.849
+    },
+    {
+      "location_id": "LOC_S183719",
+      "name": "Site of supplier 183719 (fictional)",
+      "lat": 23.156,
+      "lon": 69.733
+    },
+    {
+      "location_id": "LOC_S185945",
+      "name": "Site of supplier 185945 (fictional)",
+      "lat": 17.349,
+      "lon": 78.611
+    },
+    {
+      "location_id": "LOC_S187991",
+      "name": "Site of supplier 187991 (fictional)",
+      "lat": 18.569,
+      "lon": 73.677
+    },
+    {
+      "location_id": "LOC_S187799",
+      "name": "Site of supplier 187799 (fictional)",
+      "lat": 26.129,
+      "lon": 74.388
+    },
+    {
+      "location_id": "LOC_S193269",
+      "name": "Site of supplier 193269 (fictional)",
+      "lat": 22.416,
+      "lon": 73.249
+    },
+    {
+      "location_id": "LOC_S178357",
+      "name": "Site of supplier 178357 (fictional)",
+      "lat": 22.182,
+      "lon": 73.08
+    },
+    {
+      "location_id": "LOC_S201494",
+      "name": "Site of supplier 201494 (fictional)",
+      "lat": 23.031,
+      "lon": 72.631
+    },
+    {
+      "location_id": "LOC_S202902",
+      "name": "Site of supplier 202902 (fictional)",
+      "lat": 17.681,
+      "lon": 83.286
+    },
+    {
+      "location_id": "LOC_S210204",
+      "name": "Site of supplier 210204 (fictional)",
+      "lat": 17.496,
+      "lon": 78.484
+    },
+    {
+      "location_id": "LOC_S213931",
+      "name": "Site of supplier 213931 (fictional)",
+      "lat": 25.989,
+      "lon": 74.351
+    },
+    {
+      "location_id": "LOC_S176756",
+      "name": "Site of supplier 176756 (fictional)",
+      "lat": 18.609,
+      "lon": 73.891
+    },
+    {
+      "location_id": "LOC_S234694",
+      "name": "Site of supplier 234694 (fictional)",
+      "lat": 22.233,
+      "lon": 73.208
+    },
+    {
+      "location_id": "LOC_S235936",
+      "name": "Site of supplier 235936 (fictional)",
+      "lat": 26.118,
+      "lon": 74.435
+    },
+    {
+      "location_id": "LOC_S237682",
+      "name": "Site of supplier 237682 (fictional)",
+      "lat": 22.861,
+      "lon": 72.45
+    },
+    {
+      "location_id": "LOC_S239049",
+      "name": "Site of supplier 239049 (fictional)",
+      "lat": 24.617,
+      "lon": 73.585
+    }
+  ],
+  "qualityRejected": 789432.97,
+  "receivedKg": 66209125.0,
+  "provenance": "SYNTHETIC_OPERATIONAL; IDs and names from REAL_MASTER; snapshot 2026-12-23"
+}

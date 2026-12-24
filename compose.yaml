@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: supplychainiq
+      POSTGRES_USER: supplychainiq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting}
+    ports:
+      - "5432:5432"
+    volumes:
+      - supplychainiq_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supplychainiq -d supplychainiq"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  supplychainiq_pg:

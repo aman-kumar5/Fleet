@@ -1,0 +1,3056 @@
+{
+  "as_of": "2026-12-23",
+  "csv_count": 32,
+  "files": [
+    {
+      "file": "ground_truth/supplier_latent.csv",
+      "rows": 49,
+      "provenance": "SYNTHETIC_OPERATIONAL / offline evaluation only",
+      "key": [
+        "supplier_id"
+      ],
+      "columns": [
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "latent_on_time_probability",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 0.6512308518999312,
+          "max": 0.976443686007396
+        },
+        {
+          "name": "latent_lot_pass_probability",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 0.9290605143946186,
+          "max": 0.9987451378071648
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "master/data_quality_flags.csv",
+      "rows": 10,
+      "provenance": "DERIVED_FROM_REAL_MASTER",
+      "key": [
+        "flag_type",
+        "ids"
+      ],
+      "columns": [
+        {
+          "name": "flag_type",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 4
+        },
+        {
+          "name": "ids",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 10
+        },
+        {
+          "name": "values",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 10
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "master/material_suppliers.csv",
+      "rows": 121,
+      "provenance": "REAL_MASTER",
+      "key": [
+        "material_id",
+        "supplier_id"
+      ],
+      "columns": [
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "master/materials.csv",
+      "rows": 112,
+      "provenance": "REAL_MASTER",
+      "key": [
+        "material_id"
+      ],
+      "columns": [
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "material_description",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 109
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "master/suppliers.csv",
+      "rows": 49,
+      "provenance": "REAL_MASTER",
+      "key": [
+        "supplier_id"
+      ],
+      "columns": [
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "supplier_name",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 49
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "simulation_entities/sim_material_suppliers.csv",
+      "rows": 80,
+      "provenance": "SYNTHETIC_CANDIDATE",
+      "key": [
+        "material_id",
+        "supplier_id"
+      ],
+      "columns": [
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 40,
+          "min": 1118026.0,
+          "max": 1644791.0
+        },
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 20,
+          "min": 900001.0,
+          "max": 900020.0
+        },
+        {
+          "name": "quoted_price_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 80,
+          "min": 4.26,
+          "max": 3190.24
+        },
+        {
+          "name": "lead_time_days",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 35,
+          "min": 7.0,
+          "max": 44.0
+        },
+        {
+          "name": "monthly_capacity_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 80,
+          "min": 109.0,
+          "max": 266417.0
+        },
+        {
+          "name": "sample_quality_score",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 75,
+          "min": 65.4,
+          "max": 96.0
+        },
+        {
+          "name": "qualification_status",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "simulation_entities/sim_suppliers.csv",
+      "rows": 20,
+      "provenance": "SYNTHETIC_CANDIDATE",
+      "key": [
+        "supplier_id"
+      ],
+      "columns": [
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 20,
+          "min": 900001.0,
+          "max": 900020.0
+        },
+        {
+          "name": "supplier_name",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 20
+        },
+        {
+          "name": "entity_type",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "qualification_status",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/bill_of_materials.csv",
+      "rows": 672,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "product_id",
+        "material_id"
+      ],
+      "columns": [
+        {
+          "name": "product_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 6
+        },
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "kg_per_piece",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 647,
+          "min": 1e-06,
+          "max": 5.184202
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/delivery_events.csv",
+      "rows": 7718,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "shipment_id",
+        "event_type"
+      ],
+      "columns": [
+        {
+          "name": "shipment_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3865
+        },
+        {
+          "name": "event_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1067
+        },
+        {
+          "name": "event_type",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/disruption_events.csv",
+      "rows": 22,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "event_id"
+      ],
+      "columns": [
+        {
+          "name": "event_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 22
+        },
+        {
+          "name": "event_type",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 4
+        },
+        {
+          "name": "start_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 22
+        },
+        {
+          "name": "end_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 22
+        },
+        {
+          "name": "supplier_id",
+          "dtype": "float64",
+          "nulls": 5,
+          "distinct": 16,
+          "min": 161413.0,
+          "max": 235936.0
+        },
+        {
+          "name": "port_id",
+          "dtype": "str",
+          "nulls": 21,
+          "distinct": 1
+        },
+        {
+          "name": "magnitude",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 13,
+          "min": 1.18,
+          "max": 26.0
+        },
+        {
+          "name": "description",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 5
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/goods_receipts.csv",
+      "rows": 3853,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "grn_id"
+      ],
+      "columns": [
+        {
+          "name": "grn_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3853
+        },
+        {
+          "name": "shipment_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3853
+        },
+        {
+          "name": "po_line_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3853
+        },
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "receipt_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1014
+        },
+        {
+          "name": "received_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 259,
+          "min": 25.0,
+          "max": 258000.0
+        },
+        {
+          "name": "accepted_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 313,
+          "min": 15.11,
+          "max": 258000.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/inventory_current.csv",
+      "rows": 112,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "material_id"
+      ],
+      "columns": [
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "as_of_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "on_hand_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 105,
+          "min": 0.0,
+          "max": 264040.137
+        },
+        {
+          "name": "reserved_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 105,
+          "min": 0.0,
+          "max": 24947.176
+        },
+        {
+          "name": "on_order_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 37,
+          "min": 0.0,
+          "max": 164000.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/inventory_monthly_snapshot.csv",
+      "rows": 4032,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "snapshot_date",
+        "material_id"
+      ],
+      "columns": [
+        {
+          "name": "snapshot_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 36
+        },
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "on_hand_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 3891,
+          "min": 0.0,
+          "max": 278770.337
+        },
+        {
+          "name": "on_order_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 218,
+          "min": 0.0,
+          "max": 250000.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/inventory_transactions.csv",
+      "rows": 95303,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [],
+      "columns": [
+        {
+          "name": "txn_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1088
+        },
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "txn_type",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3
+        },
+        {
+          "name": "qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 51575,
+          "min": -18741.23,
+          "max": 273531.317
+        },
+        {
+          "name": "balance_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 90412,
+          "min": 0.0,
+          "max": 296837.837
+        },
+        {
+          "name": "reference_id",
+          "dtype": "str",
+          "nulls": 91450,
+          "distinct": 3853
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": null
+    },
+    {
+      "file": "synthetic/locations.csv",
+      "rows": 52,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "location_id"
+      ],
+      "columns": [
+        {
+          "name": "location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 52
+        },
+        {
+          "name": "name",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 52
+        },
+        {
+          "name": "type",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3
+        },
+        {
+          "name": "state",
+          "dtype": "str",
+          "nulls": 10,
+          "distinct": 5
+        },
+        {
+          "name": "country",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 6
+        },
+        {
+          "name": "lat",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 50,
+          "min": 3.14,
+          "max": 51.5
+        },
+        {
+          "name": "lon",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 50,
+          "min": -3.7,
+          "max": 121.47
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/material_attributes.csv",
+      "rows": 112,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "material_id"
+      ],
+      "columns": [
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "category_inferred",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 7
+        },
+        {
+          "name": "base_uom",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "std_cost_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 4.54,
+          "max": 2598.87
+        },
+        {
+          "name": "shelf_life_days",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 5,
+          "min": 270.0,
+          "max": 1080.0
+        },
+        {
+          "name": "demand_pattern_designed",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "service_level_target",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 1,
+          "min": 0.95,
+          "max": 0.95
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/material_consumption.csv",
+      "rows": 91859,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "date",
+        "material_id"
+      ],
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1088
+        },
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "demand_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 51340,
+          "min": 0.01,
+          "max": 18741.23
+        },
+        {
+          "name": "issued_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 51151,
+          "min": 0.0,
+          "max": 18741.23
+        },
+        {
+          "name": "unmet_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 762,
+          "min": 0.0,
+          "max": 8327.74
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/production_plan.csv",
+      "rows": 234,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "month",
+        "product_id"
+      ],
+      "columns": [
+        {
+          "name": "month",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 39
+        },
+        {
+          "name": "product_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 6
+        },
+        {
+          "name": "planned_pieces",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 221,
+          "min": 3600.0,
+          "max": 38000.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/products.csv",
+      "rows": 6,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "product_id"
+      ],
+      "columns": [
+        {
+          "name": "product_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 6
+        },
+        {
+          "name": "product_family",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 6
+        },
+        {
+          "name": "fired_weight_kg",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 6,
+          "min": 9.0,
+          "max": 38.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/purchase_order_lines.csv",
+      "rows": 3904,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "po_line_id"
+      ],
+      "columns": [
+        {
+          "name": "po_line_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3904
+        },
+        {
+          "name": "po_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2765
+        },
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "ordered_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 259,
+          "min": 25.0,
+          "max": 258000.0
+        },
+        {
+          "name": "unit_price_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 1355,
+          "min": 4.36,
+          "max": 3206.09
+        },
+        {
+          "name": "promised_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1003
+        },
+        {
+          "name": "status",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/purchase_orders.csv",
+      "rows": 2765,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "po_id"
+      ],
+      "columns": [
+        {
+          "name": "po_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2765
+        },
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "order_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 156
+        },
+        {
+          "name": "currency",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/quality_inspections.csv",
+      "rows": 3853,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "inspection_id"
+      ],
+      "columns": [
+        {
+          "name": "inspection_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3853
+        },
+        {
+          "name": "grn_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3853
+        },
+        {
+          "name": "result",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "rejected_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 60,
+          "min": 0.0,
+          "max": 135560.13
+        },
+        {
+          "name": "defect_type",
+          "dtype": "str",
+          "nulls": 3794,
+          "distinct": 4
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/routes.csv",
+      "rows": 49,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "route_id"
+      ],
+      "columns": [
+        {
+          "name": "route_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 49
+        },
+        {
+          "name": "origin_location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 43
+        },
+        {
+          "name": "destination_location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "est_road_km",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 43,
+          "min": 67.7,
+          "max": 1473.4
+        },
+        {
+          "name": "est_drive_days",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 36,
+          "min": 0.19,
+          "max": 4.21
+        },
+        {
+          "name": "distance_method",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/shipments.csv",
+      "rows": 3865,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "shipment_id"
+      ],
+      "columns": [
+        {
+          "name": "shipment_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3865
+        },
+        {
+          "name": "po_line_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3865
+        },
+        {
+          "name": "origin_location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 43
+        },
+        {
+          "name": "destination_location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "transport_arranged_by",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3
+        },
+        {
+          "name": "qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 259,
+          "min": 25.0,
+          "max": 258000.0
+        },
+        {
+          "name": "dispatch_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1022
+        },
+        {
+          "name": "planned_arrival_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 991
+        },
+        {
+          "name": "actual_arrival_date",
+          "dtype": "str",
+          "nulls": 12,
+          "distinct": 1014
+        },
+        {
+          "name": "status",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/supplier_material_terms.csv",
+      "rows": 121,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "material_id",
+        "supplier_id"
+      ],
+      "columns": [
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "unit_price_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 121,
+          "min": 4.69,
+          "max": 3027.7
+        },
+        {
+          "name": "moq_kg",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 33,
+          "min": 25.0,
+          "max": 63000.0
+        },
+        {
+          "name": "lot_size_kg",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 4,
+          "min": 25.0,
+          "max": 1000.0
+        },
+        {
+          "name": "monthly_capacity_kg",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 79,
+          "min": 50.0,
+          "max": 585000.0
+        },
+        {
+          "name": "lead_time_days",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 15,
+          "min": 5.0,
+          "max": 54.0
+        },
+        {
+          "name": "incoterm",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3
+        },
+        {
+          "name": "allocation_share",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 19,
+          "min": 0.28,
+          "max": 1.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/supplier_performance_monthly.csv",
+      "rows": 1580,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "supplier_id",
+        "month"
+      ],
+      "columns": [
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "month",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 36
+        },
+        {
+          "name": "receipts",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 17,
+          "min": 1.0,
+          "max": 18.0
+        },
+        {
+          "name": "on_time_receipts",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 14,
+          "min": 0.0,
+          "max": 15.0
+        },
+        {
+          "name": "avg_late_days",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 109,
+          "min": 0.0,
+          "max": 42.0
+        },
+        {
+          "name": "received_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 452,
+          "min": 25.0,
+          "max": 503000.0
+        },
+        {
+          "name": "rejected_qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 58,
+          "min": 0.0,
+          "max": 135560.13
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/supplier_price_history.csv",
+      "rows": 1452,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "material_id",
+        "supplier_id",
+        "effective_from"
+      ],
+      "columns": [
+        {
+          "name": "material_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 112,
+          "min": 1118026.0,
+          "max": 1658437.0
+        },
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "effective_from",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 12
+        },
+        {
+          "name": "unit_price_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 1403,
+          "min": 4.36,
+          "max": 3206.09
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/supplier_profile.csv",
+      "rows": 49,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "supplier_id"
+      ],
+      "columns": [
+        {
+          "name": "supplier_id",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 49,
+          "min": 159518.0,
+          "max": 242306.0
+        },
+        {
+          "name": "country_assumed",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 6
+        },
+        {
+          "name": "city_fictional",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 17
+        },
+        {
+          "name": "location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 49
+        },
+        {
+          "name": "sourcing_type",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "entry_port_id",
+          "dtype": "str",
+          "nulls": 41,
+          "distinct": 2
+        },
+        {
+          "name": "nominal_lead_time_days",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 15,
+          "min": 5.0,
+          "max": 54.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/trip_shipments.csv",
+      "rows": 3270,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "trip_id",
+        "shipment_id"
+      ],
+      "columns": [
+        {
+          "name": "trip_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3040
+        },
+        {
+          "name": "shipment_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1793
+        },
+        {
+          "name": "qty_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 60,
+          "min": 500.0,
+          "max": 32000.0
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/vehicle_trips.csv",
+      "rows": 3040,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "trip_id"
+      ],
+      "columns": [
+        {
+          "name": "trip_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 3040
+        },
+        {
+          "name": "vehicle_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 48
+        },
+        {
+          "name": "origin_location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 27
+        },
+        {
+          "name": "destination_location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "dispatch_date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 753
+        },
+        {
+          "name": "return_date",
+          "dtype": "str",
+          "nulls": 15,
+          "distinct": 868
+        },
+        {
+          "name": "load_kg",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 60,
+          "min": 500.0,
+          "max": 32000.0
+        },
+        {
+          "name": "capacity_kg",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 4,
+          "min": 10000.0,
+          "max": 32000.0
+        },
+        {
+          "name": "utilization_pct",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 48,
+          "min": 5.0,
+          "max": 100.0
+        },
+        {
+          "name": "loaded_km",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 3027,
+          "min": 58.346,
+          "max": 1620.145
+        },
+        {
+          "name": "empty_km",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 3028,
+          "min": 22.078,
+          "max": 1620.145
+        },
+        {
+          "name": "backhaul_flag",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 2,
+          "min": 0.0,
+          "max": 1.0
+        },
+        {
+          "name": "fuel_litres",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 3027,
+          "min": 15.396,
+          "max": 988.417
+        },
+        {
+          "name": "fuel_cost_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 3040,
+          "min": 1403.166,
+          "max": 91594.64
+        },
+        {
+          "name": "toll_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 3039,
+          "min": 204.375,
+          "max": 7776.694
+        },
+        {
+          "name": "driver_cost_inr",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 10,
+          "min": 1400.0,
+          "max": 14000.0
+        },
+        {
+          "name": "other_cost_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 3040,
+          "min": 553.515,
+          "max": 45364.048
+        },
+        {
+          "name": "total_cost_inr",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 3040,
+          "min": 3561.056,
+          "max": 158735.382
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/vehicles.csv",
+      "rows": 48,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "vehicle_id"
+      ],
+      "columns": [
+        {
+          "name": "vehicle_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 48
+        },
+        {
+          "name": "vehicle_type",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 4
+        },
+        {
+          "name": "capacity_kg",
+          "dtype": "int64",
+          "nulls": 0,
+          "distinct": 4,
+          "min": 10000.0,
+          "max": 32000.0
+        },
+        {
+          "name": "kmpl_loaded",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 4,
+          "min": 2.9,
+          "max": 5.2
+        },
+        {
+          "name": "ownership",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "home_location_id",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    },
+    {
+      "file": "synthetic/weather_traffic_daily.csv",
+      "rows": 1088,
+      "provenance": "SYNTHETIC_OPERATIONAL",
+      "key": [
+        "date"
+      ],
+      "columns": [
+        {
+          "name": "date",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1088
+        },
+        {
+          "name": "region",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "rainfall_mm",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 163,
+          "min": 0.0,
+          "max": 118.7
+        },
+        {
+          "name": "traffic_index",
+          "dtype": "float64",
+          "nulls": 0,
+          "distinct": 379,
+          "min": 0.8,
+          "max": 1.519
+        },
+        {
+          "name": "data_source",
+          "dtype": "str",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ],
+      "duplicate_rows": 0,
+      "duplicate_keys": 0
+    }
+  ],
+  "checks": [
+    {
+      "check": "supplier_latent: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "data_quality_flags: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "material_suppliers: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "materials: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "suppliers: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "sim_material_suppliers: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "sim_suppliers: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "bill_of_materials: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "delivery_events: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "disruption_events: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "goods_receipts: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "inventory_current: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "inventory_monthly_snapshot: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "locations: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "material_attributes: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "material_consumption: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "production_plan: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "products: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "purchase_order_lines: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "purchase_orders: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "quality_inspections: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "routes: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "shipments: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "supplier_material_terms: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "supplier_performance_monthly: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "supplier_price_history: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "supplier_profile: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "trip_shipments: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "vehicle_trips: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "vehicles: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "weather_traffic_daily: unique key",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate duplicate keys before ingestion."
+    },
+    {
+      "check": "material_suppliers.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "material_suppliers.supplier_id -> suppliers.supplier_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "supplier_material_terms.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "supplier_material_terms.supplier_id -> suppliers.supplier_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "supplier_profile.supplier_id -> suppliers.supplier_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "supplier_profile.location_id -> locations.location_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "bill_of_materials.product_id -> products.product_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "bill_of_materials.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "production_plan.product_id -> products.product_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "material_consumption.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "inventory_transactions.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "inventory_current.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "inventory_monthly_snapshot.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "purchase_order_lines.po_id -> purchase_orders.po_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "purchase_order_lines.supplier_id -> suppliers.supplier_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "purchase_order_lines.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "shipments.po_line_id -> purchase_order_lines.po_line_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "shipments.origin_location_id -> locations.location_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "shipments.destination_location_id -> locations.location_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "goods_receipts.shipment_id -> shipments.shipment_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "goods_receipts.po_line_id -> purchase_order_lines.po_line_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "quality_inspections.grn_id -> goods_receipts.grn_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "delivery_events.shipment_id -> shipments.shipment_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "vehicle_trips.vehicle_id -> vehicles.vehicle_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "trip_shipments.trip_id -> vehicle_trips.trip_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "trip_shipments.shipment_id -> shipments.shipment_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "routes.supplier_id -> suppliers.supplier_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "routes.origin_location_id -> locations.location_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "routes.destination_location_id -> locations.location_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "supplier_price_history.supplier_id -> suppliers.supplier_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "supplier_performance_monthly.supplier_id -> suppliers.supplier_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "sim_material_suppliers.supplier_id -> sim_suppliers.supplier_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "sim_material_suppliers.material_id -> materials.material_id",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve missing references without changing master IDs."
+    },
+    {
+      "check": "PO uses listed material-supplier pair",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate unlisted sourcing relationships."
+    },
+    {
+      "check": "Candidate suppliers excluded from PO",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Exclude NOT_QUALIFIED candidates from procurement."
+    },
+    {
+      "check": "Demand = issued + unmet",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Reconcile demand and issue quantities."
+    },
+    {
+      "check": "Receipt = accepted + rejected",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Reconcile inspection and receipt quantities."
+    },
+    {
+      "check": "Shipment quantity <= ordered",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Resolve over-allocation."
+    },
+    {
+      "check": "Receipt quantity <= shipment",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Reconcile shipment allocations."
+    },
+    {
+      "check": "Receipt not before arrival",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Review event sequencing."
+    },
+    {
+      "check": "Order <= dispatch <= arrival",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Correct event sequencing."
+    },
+    {
+      "check": "Nonnegative ledger balance",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Reconcile stock movements."
+    },
+    {
+      "check": "Ledger total = current on hand",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate ledger/snapshot differences and rounding."
+    },
+    {
+      "check": "Reserved <= on hand",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Review reservations."
+    },
+    {
+      "check": "Trip load <= capacity",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Reassign feasible loads."
+    },
+    {
+      "check": "Trip allocation = load",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Reconcile trip allocations."
+    },
+    {
+      "check": "Trip allocation <= shipment",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Reconcile shipment allocations."
+    },
+    {
+      "check": "Vehicle trips do not overlap",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Review vehicle availability."
+    },
+    {
+      "check": "PO >= MOQ",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Respect MOQ and lot constraints."
+    },
+    {
+      "check": "PO lot multiples",
+      "status": "PASS",
+      "severity": "MEDIUM",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Round to feasible lot multiples."
+    },
+    {
+      "check": "Monthly orders <= pair capacity",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Review supplier capacity assumptions."
+    },
+    {
+      "check": "consumption: demand_qty_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "consumption: issued_qty_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "consumption: unmet_qty_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "receipts: received_qty_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "receipts: accepted_qty_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "current inventory: on_hand_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "current inventory: reserved_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "current inventory: on_order_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "trip: load_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    },
+    {
+      "check": "trip: capacity_kg nonnegative",
+      "status": "PASS",
+      "severity": "HIGH",
+      "failed_count": 0,
+      "examples": [],
+      "suggested_correction": "Investigate invalid quantity."
+    }
+  ],
+  "semantic_findings": [
+    {
+      "check": "Plan \u00d7 BOM differs from simulated demand",
+      "status": "WARN",
+      "severity": "CRITICAL",
+      "failed_count": 3908,
+      "examples": "[{\"month\":\"2024-01\",\"material_id\":1118026,\"gross_kg\":30786.4398,\"demand_qty_kg\":30147.93,\"difference_kg\":-638.5098},{\"month\":\"2024-01\",\"material_id\":1118027,\"gross_kg\":363.92751,\"demand_qty_kg\":353.15,\"difference_kg\":-10.77751},{\"month\":\"2024-01\",\"material_id\":1118029,\"gross_kg\":6463.15993,\"demand_qty_kg\":6821.47,\"difference_kg\":358.31007}]",
+      "suggested_correction": "Approve production-driven demand and explicit scrap and allocation rules."
+    },
+    {
+      "check": "Review flags labelled REAL_MASTER",
+      "status": "WARN",
+      "severity": "HIGH",
+      "failed_count": 10,
+      "examples": "See data/master/data_quality_flags.csv",
+      "suggested_correction": "Use the derived provenance overlay."
+    },
+    {
+      "check": "Historical reservation ledger absent",
+      "status": "WARN",
+      "severity": "HIGH",
+      "failed_count": null,
+      "examples": "Only inventory_current contains reserved_kg",
+      "suggested_correction": "Define and approve reservation events before generating history."
+    },
+    {
+      "check": "Live position evidence absent",
+      "status": "WARN",
+      "severity": "HIGH",
+      "failed_count": null,
+      "examples": "No GPS trajectory dataset",
+      "suggested_correction": "Label location and transport views as simulated."
+    }
+  ],
+  "relationships": [
+    {
+      "child": "material_suppliers",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "material_suppliers",
+      "field": "supplier_id",
+      "parent": "suppliers",
+      "key": "supplier_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "supplier_material_terms",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "supplier_material_terms",
+      "field": "supplier_id",
+      "parent": "suppliers",
+      "key": "supplier_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "supplier_profile",
+      "field": "supplier_id",
+      "parent": "suppliers",
+      "key": "supplier_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "supplier_profile",
+      "field": "location_id",
+      "parent": "locations",
+      "key": "location_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "bill_of_materials",
+      "field": "product_id",
+      "parent": "products",
+      "key": "product_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "bill_of_materials",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "production_plan",
+      "field": "product_id",
+      "parent": "products",
+      "key": "product_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "material_consumption",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "inventory_transactions",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "inventory_current",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "inventory_monthly_snapshot",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "purchase_order_lines",
+      "field": "po_id",
+      "parent": "purchase_orders",
+      "key": "po_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "purchase_order_lines",
+      "field": "supplier_id",
+      "parent": "suppliers",
+      "key": "supplier_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "purchase_order_lines",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "shipments",
+      "field": "po_line_id",
+      "parent": "purchase_order_lines",
+      "key": "po_line_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "shipments",
+      "field": "origin_location_id",
+      "parent": "locations",
+      "key": "location_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "shipments",
+      "field": "destination_location_id",
+      "parent": "locations",
+      "key": "location_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "goods_receipts",
+      "field": "shipment_id",
+      "parent": "shipments",
+      "key": "shipment_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "goods_receipts",
+      "field": "po_line_id",
+      "parent": "purchase_order_lines",
+      "key": "po_line_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "quality_inspections",
+      "field": "grn_id",
+      "parent": "goods_receipts",
+      "key": "grn_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "delivery_events",
+      "field": "shipment_id",
+      "parent": "shipments",
+      "key": "shipment_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "vehicle_trips",
+      "field": "vehicle_id",
+      "parent": "vehicles",
+      "key": "vehicle_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "trip_shipments",
+      "field": "trip_id",
+      "parent": "vehicle_trips",
+      "key": "trip_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "trip_shipments",
+      "field": "shipment_id",
+      "parent": "shipments",
+      "key": "shipment_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "routes",
+      "field": "supplier_id",
+      "parent": "suppliers",
+      "key": "supplier_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "routes",
+      "field": "origin_location_id",
+      "parent": "locations",
+      "key": "location_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "routes",
+      "field": "destination_location_id",
+      "parent": "locations",
+      "key": "location_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "supplier_price_history",
+      "field": "supplier_id",
+      "parent": "suppliers",
+      "key": "supplier_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "supplier_performance_monthly",
+      "field": "supplier_id",
+      "parent": "suppliers",
+      "key": "supplier_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "sim_material_suppliers",
+      "field": "supplier_id",
+      "parent": "sim_suppliers",
+      "key": "supplier_id",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "child": "sim_material_suppliers",
+      "field": "material_id",
+      "parent": "materials",
+      "key": "material_id",
+      "status": "PASS",
+      "failed_count": 0
+    }
+  ],
+  "cover_comparison": [
+    {
+      "window_days": 7,
+      "denominator": "calendar_demand",
+      "numerator": "on_hand",
+      "below_10": 25,
+      "undefined": 14
+    },
+    {
+      "window_days": 7,
+      "denominator": "calendar_demand",
+      "numerator": "available",
+      "below_10": 30,
+      "undefined": 14
+    },
+    {
+      "window_days": 7,
+      "denominator": "calendar_demand",
+      "numerator": "position",
+      "below_10": 2,
+      "undefined": 14
+    },
+    {
+      "window_days": 7,
+      "denominator": "calendar_issued",
+      "numerator": "on_hand",
+      "below_10": 24,
+      "undefined": 15
+    },
+    {
+      "window_days": 7,
+      "denominator": "calendar_issued",
+      "numerator": "available",
+      "below_10": 29,
+      "undefined": 15
+    },
+    {
+      "window_days": 7,
+      "denominator": "calendar_issued",
+      "numerator": "position",
+      "below_10": 0,
+      "undefined": 15
+    },
+    {
+      "window_days": 7,
+      "denominator": "observed_row_demand",
+      "numerator": "on_hand",
+      "below_10": 28,
+      "undefined": 14
+    },
+    {
+      "window_days": 7,
+      "denominator": "observed_row_demand",
+      "numerator": "available",
+      "below_10": 34,
+      "undefined": 14
+    },
+    {
+      "window_days": 7,
+      "denominator": "observed_row_demand",
+      "numerator": "position",
+      "below_10": 7,
+      "undefined": 14
+    },
+    {
+      "window_days": 28,
+      "denominator": "calendar_demand",
+      "numerator": "on_hand",
+      "below_10": 27,
+      "undefined": 2
+    },
+    {
+      "window_days": 28,
+      "denominator": "calendar_demand",
+      "numerator": "available",
+      "below_10": 35,
+      "undefined": 2
+    },
+    {
+      "window_days": 28,
+      "denominator": "calendar_demand",
+      "numerator": "position",
+      "below_10": 1,
+      "undefined": 2
+    },
+    {
+      "window_days": 28,
+      "denominator": "calendar_issued",
+      "numerator": "on_hand",
+      "below_10": 27,
+      "undefined": 2
+    },
+    {
+      "window_days": 28,
+      "denominator": "calendar_issued",
+      "numerator": "available",
+      "below_10": 35,
+      "undefined": 2
+    },
+    {
+      "window_days": 28,
+      "denominator": "calendar_issued",
+      "numerator": "position",
+      "below_10": 1,
+      "undefined": 2
+    },
+    {
+      "window_days": 28,
+      "denominator": "observed_row_demand",
+      "numerator": "on_hand",
+      "below_10": 42,
+      "undefined": 2
+    },
+    {
+      "window_days": 28,
+      "denominator": "observed_row_demand",
+      "numerator": "available",
+      "below_10": 49,
+      "undefined": 2
+    },
+    {
+      "window_days": 28,
+      "denominator": "observed_row_demand",
+      "numerator": "position",
+      "below_10": 20,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "calendar_demand",
+      "numerator": "on_hand",
+      "below_10": 28,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "calendar_demand",
+      "numerator": "available",
+      "below_10": 36,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "calendar_demand",
+      "numerator": "position",
+      "below_10": 1,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "calendar_issued",
+      "numerator": "on_hand",
+      "below_10": 27,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "calendar_issued",
+      "numerator": "available",
+      "below_10": 36,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "calendar_issued",
+      "numerator": "position",
+      "below_10": 1,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "observed_row_demand",
+      "numerator": "on_hand",
+      "below_10": 44,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "observed_row_demand",
+      "numerator": "available",
+      "below_10": 50,
+      "undefined": 2
+    },
+    {
+      "window_days": 56,
+      "denominator": "observed_row_demand",
+      "numerator": "position",
+      "below_10": 21,
+      "undefined": 2
+    }
+  ],
+  "original_validation_exit_code": 0,
+  "bom_monthly_comparison": {
+    "rows": 3920,
+    "mean_absolute_difference_kg": 786.6286593265306,
+    "note": "Gross plan only; scrap, rework and allocations absent."
+  }
+}

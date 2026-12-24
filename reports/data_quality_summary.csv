@@ -1,0 +1,93 @@
+check,status,severity,failed_count,suggested_correction
+supplier_latent: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+data_quality_flags: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+material_suppliers: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+materials: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+suppliers: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+sim_material_suppliers: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+sim_suppliers: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+bill_of_materials: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+delivery_events: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+disruption_events: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+goods_receipts: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+inventory_current: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+inventory_monthly_snapshot: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+locations: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+material_attributes: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+material_consumption: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+production_plan: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+products: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+purchase_order_lines: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+purchase_orders: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+quality_inspections: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+routes: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+shipments: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+supplier_material_terms: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+supplier_performance_monthly: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+supplier_price_history: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+supplier_profile: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+trip_shipments: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+vehicle_trips: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+vehicles: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+weather_traffic_daily: unique key,PASS,HIGH,0,Investigate duplicate keys before ingestion.
+material_suppliers.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+material_suppliers.supplier_id -> suppliers.supplier_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+supplier_material_terms.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+supplier_material_terms.supplier_id -> suppliers.supplier_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+supplier_profile.supplier_id -> suppliers.supplier_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+supplier_profile.location_id -> locations.location_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+bill_of_materials.product_id -> products.product_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+bill_of_materials.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+production_plan.product_id -> products.product_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+material_consumption.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+inventory_transactions.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+inventory_current.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+inventory_monthly_snapshot.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+purchase_order_lines.po_id -> purchase_orders.po_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+purchase_order_lines.supplier_id -> suppliers.supplier_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+purchase_order_lines.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+shipments.po_line_id -> purchase_order_lines.po_line_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+shipments.origin_location_id -> locations.location_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+shipments.destination_location_id -> locations.location_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+goods_receipts.shipment_id -> shipments.shipment_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+goods_receipts.po_line_id -> purchase_order_lines.po_line_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+quality_inspections.grn_id -> goods_receipts.grn_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+delivery_events.shipment_id -> shipments.shipment_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+vehicle_trips.vehicle_id -> vehicles.vehicle_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+trip_shipments.trip_id -> vehicle_trips.trip_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+trip_shipments.shipment_id -> shipments.shipment_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+routes.supplier_id -> suppliers.supplier_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+routes.origin_location_id -> locations.location_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+routes.destination_location_id -> locations.location_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+supplier_price_history.supplier_id -> suppliers.supplier_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+supplier_performance_monthly.supplier_id -> suppliers.supplier_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+sim_material_suppliers.supplier_id -> sim_suppliers.supplier_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+sim_material_suppliers.material_id -> materials.material_id,PASS,HIGH,0,Resolve missing references without changing master IDs.
+PO uses listed material-supplier pair,PASS,HIGH,0,Investigate unlisted sourcing relationships.
+Candidate suppliers excluded from PO,PASS,CRITICAL,0,Exclude NOT_QUALIFIED candidates from procurement.
+Demand = issued + unmet,PASS,HIGH,0,Reconcile demand and issue quantities.
+Receipt = accepted + rejected,PASS,HIGH,0,Reconcile inspection and receipt quantities.
+Shipment quantity <= ordered,PASS,HIGH,0,Resolve over-allocation.
+Receipt quantity <= shipment,PASS,HIGH,0,Reconcile shipment allocations.
+Receipt not before arrival,PASS,HIGH,0,Review event sequencing.
+Order <= dispatch <= arrival,PASS,HIGH,0,Correct event sequencing.
+Nonnegative ledger balance,PASS,HIGH,0,Reconcile stock movements.
+Ledger total = current on hand,PASS,HIGH,0,Investigate ledger/snapshot differences and rounding.
+Reserved <= on hand,PASS,HIGH,0,Review reservations.
+Trip load <= capacity,PASS,HIGH,0,Reassign feasible loads.
+Trip allocation = load,PASS,HIGH,0,Reconcile trip allocations.
+Trip allocation <= shipment,PASS,HIGH,0,Reconcile shipment allocations.
+Vehicle trips do not overlap,PASS,HIGH,0,Review vehicle availability.
+PO >= MOQ,PASS,HIGH,0,Respect MOQ and lot constraints.
+PO lot multiples,PASS,MEDIUM,0,Round to feasible lot multiples.
+Monthly orders <= pair capacity,PASS,HIGH,0,Review supplier capacity assumptions.
+consumption: demand_qty_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+consumption: issued_qty_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+consumption: unmet_qty_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+receipts: received_qty_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+receipts: accepted_qty_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+current inventory: on_hand_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+current inventory: reserved_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+current inventory: on_order_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+trip: load_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.
+trip: capacity_kg nonnegative,PASS,HIGH,0,Investigate invalid quantity.

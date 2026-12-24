@@ -1,0 +1,27 @@
+{
+  "note": "Single-seed prototype outputs. Random draws are not paired across scenarios.",
+  "runs": [
+    {
+      "run": "v2_2_1_baseline_seed42",
+      "scenario": "BASELINE",
+      "seed": 42,
+      "required_kg": 5836538.92438502,
+      "unmet_kg": 1975910.0260888473,
+      "rejected_kg": 363.9918127328238,
+      "trip_count": 421,
+      "estimated_transport_cost_inr": 2757484.8,
+      "provenance": "SIMULATION_OUTPUT"
+    },
+    {
+      "run": "v2_2_1_combined_seed42",
+      "scenario": "COMBINED_DISRUPTION",
+      "seed": 42,
+      "required_kg": 6888975.52781583,
+      "unmet_kg": 2989508.252900388,
+      "rejected_kg": 62940.03258729215,
+      "trip_count": 395,
+      "estimated_transport_cost_inr": 3201829.5,
+      "provenance": "SIMULATION_OUTPUT"
+    }
+  ]
+}

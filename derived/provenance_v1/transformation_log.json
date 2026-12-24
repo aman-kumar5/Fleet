@@ -1,0 +1,16 @@
+[
+  {
+    "source": "baseline\\data\\master\\data_quality_flags.csv",
+    "source_sha256": "8a2ee72420062207487f7183a23f78f01d1b22889233246cc5620518664f4f47",
+    "output": "data_quality_flags.csv",
+    "output_sha256": "57808364de727f8a9859a06d2c0949985ad8196af99e2410500e0a78a73a5a67",
+    "change": "Correct provenance label only"
+  },
+  {
+    "source": "baseline\\data\\simulation_entities\\sim_suppliers.csv",
+    "source_sha256": "d81421d351fa96988c078382d20681e86c8002f5b34e4e87765bd5764bbed689",
+    "output": "sim_suppliers.csv",
+    "output_sha256": "1b9b350edc845687c38dbee1685e211b2932ef7bad5adb89364dd8f864d7aef9",
+    "change": "Add explicit simulated qualification metadata; preserve NOT_QUALIFIED"
+  }
+]

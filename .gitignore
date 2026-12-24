@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+node_modules/
+dist/
+/data/generated/v2_baseline_seed42/
+/data/generated/v2_1_*/
+/data/generated/v2_2_baseline_seed42/
+/data/generated/v2_2_combined_seed42/

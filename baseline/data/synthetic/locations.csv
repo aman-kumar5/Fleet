@@ -1,0 +1,53 @@
+location_id,name,type,state,country,lat,lon,data_source
+LOC_PLANT,Jhagadia plant (assumed destination),PLANT,Gujarat,India,21.700,73.150,SYNTHETIC
+LOC_HAZIRA,Hazira port (assumed),PORT,,India,21.110,72.650,SYNTHETIC
+LOC_NHAVA,Nhava Sheva port (assumed),PORT,,India,18.950,72.950,SYNTHETIC
+LOC_S164164,Site of supplier 164164 (fictional),SUPPLIER_SITE,,Thailand,13.750,100.500,SYNTHETIC
+LOC_S159518,Site of supplier 159518 (fictional),SUPPLIER_SITE,Rajasthan,India,28.025,73.400,SYNTHETIC
+LOC_S164410,Site of supplier 164410 (fictional),SUPPLIER_SITE,Gujarat,India,23.008,72.536,SYNTHETIC
+LOC_S161413,Site of supplier 161413 (fictional),SUPPLIER_SITE,Telangana,India,17.439,78.580,SYNTHETIC
+LOC_S234221,Site of supplier 234221 (fictional),SUPPLIER_SITE,Maharashtra,India,18.539,73.869,SYNTHETIC
+LOC_S219114,Site of supplier 219114 (fictional),SUPPLIER_SITE,Gujarat,India,23.212,69.619,SYNTHETIC
+LOC_S168598,Site of supplier 168598 (fictional),SUPPLIER_SITE,Gujarat,India,23.083,72.542,SYNTHETIC
+LOC_S173882,Site of supplier 173882 (fictional),SUPPLIER_SITE,Rajasthan,India,24.546,73.723,SYNTHETIC
+LOC_S242234,Site of supplier 242234 (fictional),SUPPLIER_SITE,Maharashtra,India,19.081,72.918,SYNTHETIC
+LOC_S168190,Site of supplier 168190 (fictional),SUPPLIER_SITE,Gujarat,India,23.282,69.598,SYNTHETIC
+LOC_S167892,Site of supplier 167892 (fictional),SUPPLIER_SITE,Gujarat,India,22.172,73.215,SYNTHETIC
+LOC_S233743,Site of supplier 233743 (fictional),SUPPLIER_SITE,,Thailand,13.750,100.500,SYNTHETIC
+LOC_S194114,Site of supplier 194114 (fictional),SUPPLIER_SITE,Gujarat,India,22.946,72.539,SYNTHETIC
+LOC_S209064,Site of supplier 209064 (fictional),SUPPLIER_SITE,Gujarat,India,23.283,69.591,SYNTHETIC
+LOC_S222018,Site of supplier 222018 (fictional),SUPPLIER_SITE,Rajasthan,India,26.017,74.186,SYNTHETIC
+LOC_S167592,Site of supplier 167592 (fictional),SUPPLIER_SITE,Maharashtra,India,19.250,72.814,SYNTHETIC
+LOC_S201421,Site of supplier 201421 (fictional),SUPPLIER_SITE,Maharashtra,India,18.422,73.758,SYNTHETIC
+LOC_S208354,Site of supplier 208354 (fictional),SUPPLIER_SITE,Telangana,India,17.424,78.613,SYNTHETIC
+LOC_S164160,Site of supplier 164160 (fictional),SUPPLIER_SITE,Gujarat,India,22.932,70.758,SYNTHETIC
+LOC_S168799,Site of supplier 168799 (fictional),SUPPLIER_SITE,Maharashtra,India,18.516,73.793,SYNTHETIC
+LOC_S182458,Site of supplier 182458 (fictional),SUPPLIER_SITE,Rajasthan,India,26.884,75.870,SYNTHETIC
+LOC_S159971,Site of supplier 159971 (fictional),SUPPLIER_SITE,Maharashtra,India,19.098,73.081,SYNTHETIC
+LOC_S169170,Site of supplier 169170 (fictional),SUPPLIER_SITE,,Thailand,13.750,100.500,SYNTHETIC
+LOC_S188607,Site of supplier 188607 (fictional),SUPPLIER_SITE,Rajasthan,India,25.997,74.232,SYNTHETIC
+LOC_S177192,Site of supplier 177192 (fictional),SUPPLIER_SITE,Andhra Pradesh,India,17.725,83.190,SYNTHETIC
+LOC_S166277,Site of supplier 166277 (fictional),SUPPLIER_SITE,Maharashtra,India,18.548,73.864,SYNTHETIC
+LOC_S242306,Site of supplier 242306 (fictional),SUPPLIER_SITE,Gujarat,India,23.161,69.765,SYNTHETIC
+LOC_S169612,Site of supplier 169612 (fictional),SUPPLIER_SITE,,United Kingdom,51.500,-0.120,SYNTHETIC
+LOC_S216657,Site of supplier 216657 (fictional),SUPPLIER_SITE,Maharashtra,India,18.490,73.719,SYNTHETIC
+LOC_S181785,Site of supplier 181785 (fictional),SUPPLIER_SITE,Rajasthan,India,24.627,73.849,SYNTHETIC
+LOC_S183719,Site of supplier 183719 (fictional),SUPPLIER_SITE,Gujarat,India,23.156,69.733,SYNTHETIC
+LOC_S185945,Site of supplier 185945 (fictional),SUPPLIER_SITE,Telangana,India,17.349,78.611,SYNTHETIC
+LOC_S187991,Site of supplier 187991 (fictional),SUPPLIER_SITE,Maharashtra,India,18.569,73.677,SYNTHETIC
+LOC_S187799,Site of supplier 187799 (fictional),SUPPLIER_SITE,Rajasthan,India,26.129,74.388,SYNTHETIC
+LOC_S193210,Site of supplier 193210 (fictional),SUPPLIER_SITE,,Spain,40.420,-3.700,SYNTHETIC
+LOC_S193269,Site of supplier 193269 (fictional),SUPPLIER_SITE,Gujarat,India,22.416,73.249,SYNTHETIC
+LOC_S178357,Site of supplier 178357 (fictional),SUPPLIER_SITE,Gujarat,India,22.182,73.080,SYNTHETIC
+LOC_S201494,Site of supplier 201494 (fictional),SUPPLIER_SITE,Gujarat,India,23.031,72.631,SYNTHETIC
+LOC_S202902,Site of supplier 202902 (fictional),SUPPLIER_SITE,Andhra Pradesh,India,17.681,83.286,SYNTHETIC
+LOC_S210204,Site of supplier 210204 (fictional),SUPPLIER_SITE,Telangana,India,17.496,78.484,SYNTHETIC
+LOC_S213931,Site of supplier 213931 (fictional),SUPPLIER_SITE,Rajasthan,India,25.989,74.351,SYNTHETIC
+LOC_S232762,Site of supplier 232762 (fictional),SUPPLIER_SITE,,Malaysia,3.140,101.690,SYNTHETIC
+LOC_S176756,Site of supplier 176756 (fictional),SUPPLIER_SITE,Maharashtra,India,18.609,73.891,SYNTHETIC
+LOC_S234451,Site of supplier 234451 (fictional),SUPPLIER_SITE,,China,23.130,113.260,SYNTHETIC
+LOC_S234694,Site of supplier 234694 (fictional),SUPPLIER_SITE,Gujarat,India,22.233,73.208,SYNTHETIC
+LOC_S235936,Site of supplier 235936 (fictional),SUPPLIER_SITE,Rajasthan,India,26.118,74.435,SYNTHETIC
+LOC_S163145,Site of supplier 163145 (fictional),SUPPLIER_SITE,,China,31.230,121.470,SYNTHETIC
+LOC_S237682,Site of supplier 237682 (fictional),SUPPLIER_SITE,Gujarat,India,22.861,72.450,SYNTHETIC
+LOC_S239049,Site of supplier 239049 (fictional),SUPPLIER_SITE,Rajasthan,India,24.617,73.585,SYNTHETIC

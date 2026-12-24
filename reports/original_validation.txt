@@ -1,0 +1,22 @@
+PASS source workbook unchanged
+PASS master mapping equals workbook
+PASS PO lines use only real material-supplier pairs
+PASS terms use only real pairs
+PASS PO lines reference a PO
+PASS shipments reference a PO line
+PASS shipment ids unique
+PASS receipts reference a shipment
+PASS inspections reference a receipt
+PASS order <= dispatch <= arrival
+PASS no date after as-of in actuals
+PASS trips reference a vehicle
+PASS trip load <= capacity
+PASS trip load equals its shipment quantities
+PASS no overlapping trips per vehicle
+PASS monthly orders <= supplier capacity
+PASS orders >= MOQ
+PASS no negative stock
+PASS ledger sums to current stock
+PASS demand = issued + unmet
+PASS simulated suppliers never appear in transactions
+PASS every synthetic file has data_source

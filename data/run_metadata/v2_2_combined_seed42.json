@@ -1,0 +1,161 @@
+{
+  "dataset_version": "v2",
+  "generator_version": "2.2.0",
+  "seed": 42,
+  "generated_at_utc": "2026-12-24T09:03:37.339899+00:00",
+  "configuration": {
+    "seed": 42,
+    "start": "2026-10-01",
+    "end": "2026-12-23",
+    "scenario": "COMBINED_DISRUPTION",
+    "scrap_rate": 0.02,
+    "rework_rate": 0.01,
+    "demand_growth": 0.18,
+    "rejection_rate": 0.012,
+    "partial_probability": 0.25,
+    "cancellation_probability": 0.02,
+    "return_probability": 0.01,
+    "delivery_retry_probability": 0.02,
+    "retry_delay_days": 2,
+    "review_days": 7,
+    "target_days": 14,
+    "disruption_days": 14,
+    "extra_transit_days": 5,
+    "supplier_id": null
+  },
+  "source_hashes": {
+    "synthetic/production_plan.csv": "da506fa1c27c1d55bec03c4fa779137cbc377e7cb70e1673b291f81101019d3d",
+    "synthetic/bill_of_materials.csv": "1292b348a2a81c58ee1bff59f6643a9b098f15e5c5762f63daad86f1bb152283",
+    "synthetic/supplier_material_terms.csv": "f743ec674c95b7a162aebacd8a214671d0942e21bb05889b912e94814fd82034",
+    "synthetic/vehicles.csv": "8ce7e640cbd94123ca7f6693ddbdc5fe230d7fbaf2859685409af2fcce1679a1",
+    "synthetic/routes.csv": "ef5a3f81df5f093ccd229bb2fadba44c259f848a7e6334c676dae6bc551130c5",
+    "synthetic/inventory_monthly_snapshot.csv": "b2abea1298ed16e965d908be541d6f099f9747cfd579a3402f5f74368bfc82cc",
+    "master/material_suppliers.csv": "1762eae04e5aa694491ae468324383c6ced87e16d0be79a2374b5eeafd5ec225"
+  },
+  "generator_hashes": {
+    "__init__.py": "bd33e3a8e09148b5b9e7cda43fcf2277faa5b8ec0324f543efda6ba8f1dc82a3",
+    "config.py": "ebc45390b07612de7d468a729077477aa6a1892e55ec2c245a211bee83eb17cb",
+    "production.py": "4b4238b6e96cb8ba4da29621f208537a5b640dbf57403eb6d0b27452e6b0cb4d",
+    "reconciliation.py": "80240a5688ee0ce551bb512a8cbd7c84dc86ce17d227f15137a33a35887db181",
+    "run.py": "2e1c00b88fe302461e78238d1cfc62d9d4a1b1b6ec6781ef0d5142f64a5e4fe4",
+    "simulator.py": "2a9cb3ba06c1109867d3b0083c15ae072a2d34dae04a76e28186c97cdde1a60d"
+  },
+  "output_hashes": {
+    "bom_coefficients.csv": "05da88ce8298598c1016fd0ca790f3e9e0aae7a243bf89b1568ebecc924a1738",
+    "consumption.csv": "1e5e241e16bd32d75a42bd3dc67b9ae8c3bb740ec94f760624f5369b5789a8aa",
+    "inventory_snapshots.csv": "7597f526c9d5c56209a8435e9e7e78752d5d1a77537227445ea56548af10e7bd",
+    "inventory_transactions.csv": "8a0b98702239db26bcca5bf7bbe8a3f8cd873a86267b314a059d0f118b813081",
+    "production_daily.csv": "77679fe1e6f924101579be3665d9083f2a5e79110a0c92a52fd167203e7511bb",
+    "purchase_orders.csv": "4223b516149c18f44b419a2cd593c117c2a87eba24509835f6613c83f66b8759",
+    "receipts.csv": "2d820b0260154cd6e6b0f75897f67895be355606891d2df2c20430ddecb19928",
+    "requirement_detail.csv": "207469d9400d76c294da872434fa739b5aa913cfd06275226c7db379e550d574",
+    "requirements.csv": "d1c619c348ead7823c9c273cbb84dbebe0cbcdc0f8d838ddb7cc21740e89d74a",
+    "reservations.csv": "deb23d3ba4fbeeb19b2b3ebd16d42006b2a3895b73e09f330cf40907a71964e0",
+    "returns.csv": "0f24ccffe4645fc9a57f6e787482b9e76eb650a17e074e6621bc6fd196f8df59",
+    "shipment_events.csv": "fb3ef3049d5ab849fe023e545777971ebf3c6266eae335d4aa476d355568ccac",
+    "shipments.csv": "e702b29ff7b20a1ba9db490994da456e4b7e1c06533aced02a7ef3ac1708e8c7",
+    "vehicle_trips.csv": "838ff3d9209e2e135f4594852766cff7efe6b349eafe13ff4d8c92ca57addc15"
+  },
+  "transformations": [
+    "Daily plan from monthly synthetic plan and BOM",
+    "Opening stock from prior month-end snapshot; no inherited inbound or reservations",
+    "Simulated sourcing from listed relationships, qualification unverified",
+    "Daily reservations consumed immediately; unmet demand is not carried as a backorder",
+    "Confirmed inbound represents simulated outstanding orders",
+    "Estimated transport cost assumes INR 12/km; fuel scenario adds 25%",
+    "Returns are separate stock movements; no automatic replacement"
+  ],
+  "validation": [
+    {
+      "check": "Gross requirement = daily plan \u00d7 BOM",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Gross + scrap + rework = requirement",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Requirement = issued + unmet",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Reservations reference production orders",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Issued quantity <= reserved",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Reserved issues equal consumption",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Net consumption = issued - returned",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Nonnegative unmet",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Nonnegative stock",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Ordered = received + outstanding + cancelled",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Shipment allocation = ordered less cancelled",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Receipt = accepted + rejected",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Receipt references shipment",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Receipt does not precede dispatch",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Vehicle load within capacity",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "No overlapping vehicle assignments",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Transaction balance reconciles",
+      "status": "PASS",
+      "failed_count": 0
+    },
+    {
+      "check": "Closing stock equals ledger",
+      "status": "PASS",
+      "failed_count": 0
+    }
+  ],
+  "status": "PASS"
+}

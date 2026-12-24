@@ -1,0 +1,7 @@
+product_id,product_family,fired_weight_kg,data_source
+P01,One-piece toilet,38,SYNTHETIC
+P02,Two-piece toilet bowl,24,SYNTHETIC
+P03,Toilet tank,14,SYNTHETIC
+P04,Wash basin,12,SYNTHETIC
+P05,Pedestal,9,SYNTHETIC
+P06,Urinal,18,SYNTHETIC

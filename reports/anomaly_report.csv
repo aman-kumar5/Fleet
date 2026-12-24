@@ -1,0 +1,5 @@
+check,status,severity,failed_count,examples,suggested_correction
+Plan × BOM differs from simulated demand,WARN,CRITICAL,3908.0,"[{""month"":""2024-01"",""material_id"":1118026,""gross_kg"":30786.4398,""demand_qty_kg"":30147.93,""difference_kg"":-638.5098},{""month"":""2024-01"",""material_id"":1118027,""gross_kg"":363.92751,""demand_qty_kg"":353.15,""difference_kg"":-10.77751},{""month"":""2024-01"",""material_id"":1118029,""gross_kg"":6463.15993,""demand_qty_kg"":6821.47,""difference_kg"":358.31007}]",Approve production-driven demand and explicit scrap and allocation rules.
+Review flags labelled REAL_MASTER,WARN,HIGH,10.0,See data/master/data_quality_flags.csv,Use the derived provenance overlay.
+Historical reservation ledger absent,WARN,HIGH,,Only inventory_current contains reserved_kg,Define and approve reservation events before generating history.
+Live position evidence absent,WARN,HIGH,,No GPS trajectory dataset,Label location and transport views as simulated.

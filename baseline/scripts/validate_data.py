@@ -1,0 +1,42 @@
+"""Independent integrity checks on the generated CSVs. Exit code 1 on any failure."""
+import sys, hashlib, json
+from pathlib import Path
+import pandas as pd
+D = Path(__file__).resolve().parents[1]/"data"
+r = lambda f, n: pd.read_csv(D/f/f"{n}.csv")
+src = pd.read_excel(D/"raw/India_ZRAW_Material_Supplier_Master.xlsx")
+man = json.loads((D/"manifest.json").read_text())
+S = lambda n: r("synthetic", n)
+pol, po, sh, gr, qc = S("purchase_order_lines"), S("purchase_orders"), S("shipments"), S("goods_receipts"), S("quality_inspections")
+tx, con, trips, ts, terms, veh, cur = S("inventory_transactions"), S("material_consumption"), S("vehicle_trips"), S("trip_shipments"), S("supplier_material_terms"), S("vehicles"), S("inventory_current")
+real = set(zip(src.Material, src.Supplier)); fails = []
+def check(name, ok):
+    print(("PASS " if ok else "FAIL ") + name)
+    if not ok: fails.append(name)
+check("source workbook unchanged", hashlib.sha256((D/"raw/India_ZRAW_Material_Supplier_Master.xlsx").read_bytes()).hexdigest() == man["source_sha256"])
+check("master mapping equals workbook", set(zip(*[r("master","material_suppliers")[c] for c in ["material_id","supplier_id"]])) == real)
+check("PO lines use only real material-supplier pairs", set(zip(pol.material_id, pol.supplier_id)) <= real)
+check("terms use only real pairs", set(zip(terms.material_id, terms.supplier_id)) == real)
+check("PO lines reference a PO", pol.po_id.isin(po.po_id).all())
+check("shipments reference a PO line", sh.po_line_id.isin(pol.po_line_id).all())
+check("shipment ids unique", sh.shipment_id.is_unique and sh.po_line_id.is_unique)
+check("receipts reference a shipment", gr.shipment_id.isin(sh.shipment_id).all() and gr.shipment_id.is_unique)
+check("inspections reference a receipt", qc.grn_id.isin(gr.grn_id).all())
+x = sh.merge(pol[["po_line_id","po_id"]]).merge(po[["po_id","order_date"]])
+check("order <= dispatch <= arrival", (x.order_date <= x.dispatch_date).all() and (x.actual_arrival_date.isna() | (x.dispatch_date < x.actual_arrival_date)).all())
+check("no date after as-of in actuals", max(sh.actual_arrival_date.dropna().max(), gr.receipt_date.max(), con.date.max()) <= man["as_of"])
+check("trips reference a vehicle", trips.vehicle_id.isin(veh.vehicle_id).all())
+check("trip load <= capacity", (trips.load_kg <= trips.capacity_kg + .01).all())
+a = ts.groupby("trip_id").qty_kg.sum(); check("trip load equals its shipment quantities", ((a - trips.set_index("trip_id").load_kg).abs() < 1).all())
+t = trips.sort_values(["vehicle_id","dispatch_date"]); prev = t.groupby("vehicle_id").return_date.shift()
+check("no overlapping trips per vehicle", (prev.isna() | (t.dispatch_date >= prev)).all())
+m = pol.assign(mon=pol.merge(po[["po_id","order_date"]]).order_date.str[:7]).groupby(["material_id","supplier_id","mon"]).ordered_qty_kg.sum().reset_index().merge(terms)
+check("monthly orders <= supplier capacity", (m.ordered_qty_kg <= m.monthly_capacity_kg + .01).all())
+y = pol.merge(terms[["material_id","supplier_id","moq_kg"]]); check("orders >= MOQ", (y.ordered_qty_kg >= y.moq_kg - .01).all())
+check("no negative stock", (tx.balance_kg >= -.01).all())
+b = tx.groupby("material_id").qty_kg.sum().sort_index(); c = cur.set_index("material_id").on_hand_kg.sort_index()
+check("ledger sums to current stock", ((b-c).abs() < 2).all())
+check("demand = issued + unmet", ((con.demand_qty_kg - con.issued_qty_kg - con.unmet_qty_kg).abs() < .01).all())
+check("simulated suppliers never appear in transactions", not (pol.supplier_id >= 900000).any())
+check("every synthetic file has data_source", all("data_source" in pd.read_csv(p, nrows=1).columns for p in (D/"synthetic").glob("*.csv")))
+sys.exit(1 if fails else 0)

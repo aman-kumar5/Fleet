@@ -1,0 +1,5 @@
+* text=auto eol=lf
+baseline/** -text
+data/generated/** -text
+supplychainiq/generation/** -text
+*.zip -text
