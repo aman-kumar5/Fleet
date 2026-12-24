@@ -83,20 +83,20 @@ export function OperationsPage({ kind }: { kind: string }) {
   const def = definitions[kind]
   const nav = navigation.find(n => n.path === "/" + kind)!
   const endpoint = kind === "fleet" && fleetTab === "trips" ? "/fleet/trips" : def.endpoint
+  const category = kind === "fleet" && fleetTab === "trips" ? "vehicle_id" : def.category
   const extra: Record<string, string> = kind === "inventory" ? { window_days: windowDays } : {}
   const result = useQuery({ queryKey: ["domain", endpoint, version, extra], queryFn: () => allRows(endpoint, version, extra) })
   const locations = useQuery({ queryKey: ["locations", version], enabled: kind === "routes",
     queryFn: () => allRows("/locations", version) })
   const materialList = useQuery({ queryKey: ["material-select", version], enabled: kind === "procurement",
     queryFn: () => allRows("/materials", version) })
-  const rows = useMemo(() => (result.data?.items ?? []).filter(r => !status || r[def.category] === status),
-    [result.data, status, def.category])
+  const rows = useMemo(() => (result.data?.items ?? []).filter(r => !status || String(r[category] ?? "Unknown") === status),
+    [result.data, status, category])
   const fields: [string, string][] = kind === "fleet" && fleetTab === "trips"
     ? [["trip_id","Trip"],["vehicle_id","Vehicle"],["dispatch_date","Dispatch"],["load_kg","Load (kg)"],["capacity_kg","Capacity (kg)"],["utilization_pct","Utilization (%)"]]
     : def.fields
   const columns: Column[] = fields.map(([key, title]) => ({ key, title,
     render: statusKeys.has(key) ? v => <Status value={v} /> : undefined }))
-  const category = kind === "fleet" && fleetTab === "trips" ? "vehicle_id" : def.category
   const categories = [...new Set((result.data?.items ?? []).map(r => String(r[category] ?? "Unknown")))].sort()
   return <>
     <PageHeader title={nav.title} description={nav.description}>
@@ -108,12 +108,12 @@ export function OperationsPage({ kind }: { kind: string }) {
       onClick={() => { setFleetTab(t); setStatus("") }}>{t === "vehicles" ? "Vehicles" : "Trip history"}</button>)}</div>}
     {result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} retry={() => result.refetch()} /> : <>
       <div className="analysis-grid">
-        <Panel title={kind === "routes" ? "Estimated lane map" : kind === "inventory" || kind === "materials" ? "Inventory cover distribution" : "Evidence distribution"}
+        <Panel title={kind === "routes" ? "Estimated lane map" : kind === "suppliers" ? "Listed material coverage" : kind === "inventory" || kind === "materials" ? "Inventory cover distribution" : "Evidence distribution"}
           subtitle={kind === "routes" ? "Simulated locations and estimated connections" : "Record counts · " + result.data.snapshot_date}
           action={<Provenance value="DERIVED" />}>
           {kind === "routes" ? locations.isPending ? <Loading /> : locations.isError ? <ErrorState message={locations.error.message} /> :
             <Suspense fallback={<Loading />}><LaneMap routes={rows} locations={locations.data?.items ?? []} /></Suspense> :
-            kind === "inventory" || kind === "materials" ? <CoverChart rows={rows} /> : <CategoryChart rows={rows} field={category} />}
+            kind === "inventory" || kind === "materials" ? <CoverChart rows={rows} /> : <CategoryChart rows={rows} field={kind === "suppliers" ? "listed_materials" : category} />}
         </Panel>
         <Panel title="Calculation basis" subtitle="Evidence and interpretation" className="basis-panel">
           <div className="basis-content"><div className="basis-number">{format(rows.length)}</div><span className="muted">Records in view</span>

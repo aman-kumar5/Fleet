@@ -85,6 +85,36 @@ test("map layers and extent controls", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Estimated lanes on" })).toBeVisible()
 })
 
+test("supplier coverage and responsive table guidance", async ({ page }, info) => {
+  await page.goto("/suppliers")
+  await expect(page.getByRole("heading", { name: "Listed material coverage" })).toBeVisible()
+  await expect(page.locator(".recharts-bar-rectangle").first()).toBeAttached()
+  if (info.project.name === "mobile") {
+    await expect(page.getByText("Scroll horizontally to view all columns").first()).toBeVisible()
+    await expect(page.getByText("Baseline", { exact: true })).toBeVisible()
+  }
+})
+
+test("desktop navigation can collapse and expand", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "Desktop navigation control")
+  await page.goto("/")
+  await page.getByRole("button", { name: "Collapse navigation" }).click()
+  await expect(page.getByRole("button", { name: "Expand navigation" })).toBeVisible()
+  await page.getByRole("button", { name: "Expand navigation" }).click()
+  await expect(page.getByRole("button", { name: "Collapse navigation" })).toBeVisible()
+})
+
+test("fleet trip filter uses vehicle IDs", async ({ page }) => {
+  await page.goto("/fleet")
+  await page.getByRole("button", { name: "Trip history" }).click()
+  await page.getByRole("button", { name: "Filters" }).click()
+  const selector = page.getByRole("dialog").getByRole("combobox")
+  await selector.selectOption({ index: 1 })
+  const vehicle = await selector.inputValue()
+  await page.getByRole("button", { name: "Apply filters" }).click()
+  await expect(page.getByRole("table").getByText(vehicle, { exact: true }).first()).toBeVisible()
+})
+
 test("local assistant tool evidence", async ({ page }, info) => {
   test.skip(!process.env.RUN_OLLAMA_E2E || info.project.name !== "desktop", "Requires a running local Qwen model")
   test.setTimeout(240000)
