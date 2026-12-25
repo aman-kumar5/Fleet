@@ -1,6 +1,6 @@
 """Deterministic inventory calculations for versioned prototype views."""
 from dataclasses import dataclass
-from math import isfinite
+from math import ceil, isfinite
 from typing import Iterable
 
 
@@ -52,3 +52,12 @@ def reorder_point(lead_time_days: float, daily_demand: float, safety_stock: floa
              nonnegative(review_period_days, "review_period_days")) *
             nonnegative(daily_demand, "daily_demand") +
             nonnegative(safety_stock, "safety_stock"))
+
+
+def round_order(quantity: float, moq: float, lot: float) -> float:
+    """Round a positive requirement up to whole lots while respecting MOQ."""
+    nonnegative(quantity, "quantity")
+    nonnegative(moq, "moq")
+    if nonnegative(lot, "lot") == 0:
+        raise ValueError("lot must be positive")
+    return ceil(max(quantity, moq) / lot) * lot if quantity else 0

@@ -16,6 +16,8 @@ from supplychainiq.db.ingest_v2 import ingest_v2
 from supplychainiq.db.ingest_evidence import ingest_evidence
 from supplychainiq.db.models import DatasetRecord, Material, SupplierPerformance
 from supplychainiq.db.repository import SnapshotRepository
+from supplychainiq.services import IntelligenceService
+from supplychainiq.operations import OperationsService
 
 
 @pytest.mark.skipif(not os.environ.get("SUPPLYCHAINIQ_PG_TEST_URL"), reason="Disposable PostgreSQL not configured")
@@ -78,6 +80,14 @@ def test_postgres_migration_ingestion_and_transactions(monkeypatch, tmp_path):
             assert (v2.mode, v2.seed, v2.generator_version) == ("V2", 42, "2.2.1")
             assert session.scalars(select(SupplierPerformance).where(
                 SupplierPerformance.dataset_version == "v2-integration")).first().on_time_receipts is None
+            intelligence = IntelligenceService(repo)
+            operations = OperationsService(intelligence)
+            profile = next(r for r in intelligence.suppliers(VERSION)[1] if r["supplier_id"] == 193269)
+            score = operations.supplier_score(VERSION, 193269, profile)
+            assert score["evidence_basis"]["inspection_records_ytd"] >= 0
+            assert not score["sourcing_eligible"]
+            assert operations.quality_summary("v2-integration")["status"] == "NOT_AVAILABLE"
+            assert operations.receipt_quality("v2-integration")["received_kg"] > 0
         current_run = tmp_path / "current-v2"
         subprocess.run([sys.executable, "-m", "supplychainiq.generation.run", "--output", str(current_run),
                         "--seed", "42", "--start", "2026-10-01", "--end", "2026-10-31"], check=True)

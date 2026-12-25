@@ -13,7 +13,8 @@ from .db.repository import SnapshotRepository
 from .db.session import DatabaseNotConfigured, get_session
 from .services import DatasetUnavailable, IntelligenceService
 from .forecasting import MODELS
-from .scoring import supplier_score
+from .scoring import ScoreWeights
+from .operations import OperationsService
 
 app = FastAPI(title="SupplyChainIQ", version="0.1.0")
 
@@ -100,6 +101,8 @@ class MaterialSource(BaseModel):
 
 
 class MaterialItem(InventoryItem):
+    unit: str
+    replenishment_risk: str
     listed_supplier_count: int
     qualified_supplier_count: int | None
     dependency_status: Literal["SINGLE_LISTED", "MULTIPLE_LISTED", "NO_LISTED_SOURCE"]
@@ -264,16 +267,29 @@ class SupplierScoreView(ResponseMetadata):
     qualification_status: str
     basis: str
     sourcing_eligible: bool
+    qualification_history: list[dict] | None
+    missing_components: list[str]
+    evidence_basis: dict[str, str | int]
 
 
 @app.get("/api/v1/suppliers/{supplier_id}/score", response_model=SupplierScoreView)
-def supplier_score_detail(supplier_id: int, svc: Service, dataset_version: Version = VERSION):
+def supplier_score_detail(supplier_id: int, svc: Service, dataset_version: Version = VERSION,
+                          delivery_weight: Annotated[float, Query(ge=0, le=1)] = .30,
+                          quality_weight: Annotated[float, Query(ge=0, le=1)] = .25,
+                          price_weight: Annotated[float, Query(ge=0, le=1)] = .25,
+                          lead_weight: Annotated[float, Query(ge=0, le=1)] = .10,
+                          capacity_weight: Annotated[float, Query(ge=0, le=1)] = .10):
     snapshot, rows = svc.suppliers(dataset_version)
     profile = next((r for r in rows if r["supplier_id"] == supplier_id), None)
     if profile is None:
         raise HTTPException(404, "Supplier not found")
+    weights = ScoreWeights(delivery_weight, quality_weight, price_weight, lead_weight, capacity_weight)
+    try:
+        score = OperationsService(svc).supplier_score(dataset_version, supplier_id, profile, weights)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     return {"dataset_version": dataset_version, "snapshot_date": snapshot, "supplier_id": supplier_id,
-            "provenance": "DERIVED", **supplier_score(profile)}
+            "provenance": "DERIVED", **score}
 
 
 class InventoryPolicyView(ResponseMetadata):
@@ -284,21 +300,32 @@ class InventoryPolicyView(ResponseMetadata):
     policy_status: str
     window_days: int
     daily_demand_kg: float | None
-    lead_time_days: float
+    lead_time_days: float | None
     review_period_days: float
     safety_stock_kg: float
     reorder_point_kg: float | None
     inventory_position_kg: float | None
     status: str
+    moq_kg: float | None
+    lot_size_kg: float | None
+    unrounded_order_kg: float | None
+    suggested_order_kg: float | None
+    calculation_basis: str
 
 
 @app.get("/api/v1/inventory/{material_id}/policy", response_model=InventoryPolicyView)
-def inventory_policy(material_id: int, svc: Service, lead_time_days: Annotated[float, Query(ge=0)],
+def inventory_policy(material_id: int, svc: Service,
                      review_period_days: Annotated[float, Query(ge=0)],
                      safety_stock_kg: Annotated[float, Query(ge=0)],
+                     lead_time_days: Annotated[float | None, Query(ge=0)] = None,
+                     moq_kg: Annotated[float | None, Query(ge=0)] = None,
+                     lot_size_kg: Annotated[float | None, Query(gt=0)] = None,
                      dataset_version: Version = VERSION, window_days: Window = 28):
-    return svc.inventory_policy(dataset_version, material_id, window_days, lead_time_days,
-                                review_period_days, safety_stock_kg)
+    try:
+        return svc.inventory_policy(dataset_version, material_id, window_days, lead_time_days,
+                                    review_period_days, safety_stock_kg, moq_kg, lot_size_kg)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.get("/api/v1/dashboard", response_model=Dashboard)
@@ -343,7 +370,7 @@ def material_suppliers(material_id: int, svc: Service, dataset_version: Version 
 def material_dependency(material_id: int, svc: Service, dataset_version: Version = VERSION):
     snapshot, row, _ = material_record(svc, dataset_version, material_id)
     return {"dataset_version": dataset_version, "snapshot_date": snapshot, "material_id": material_id,
-            "listed_supplier_count": row["listed_supplier_count"], "qualified_supplier_count": None,
+            "listed_supplier_count": row["listed_supplier_count"], "qualified_supplier_count": row["qualified_supplier_count"],
             "dependency_status": row["dependency_status"]}
 
 
@@ -377,6 +404,8 @@ class ForecastResult(ResponseMetadata):
     reason: str | None = None
     required_days: int | None = None
     observed_days: int | None = None
+    baseline_model: str | None = None
+    baseline_comparison: dict[str, float | None] | None = None
 
 
 class DemandModelsView(ResponseMetadata):

@@ -1,7 +1,8 @@
 """Read-only operational views over imported, versioned evidence."""
 from .db.ingest import VERSION
-from .db.ingest_evidence import TABLES
 from .optimization import procurement_candidates
+from .scoring import ScoreWeights, supplier_score
+from .supplier_intelligence import qualification_at, supplier_evidence
 
 
 class OperationsService:
@@ -13,7 +14,7 @@ class OperationsService:
     def table(self, version, name):
         dataset, _ = self.intelligence.snapshot(version)
         if version == VERSION:
-            available = name in TABLES and bool((dataset.details or {}).get("evidence_hashes"))
+            available = f"synthetic/{name}.csv" in (dataset.details or {}).get("evidence_hashes", {})
         else:
             available = "output/" + name + ".csv" in (dataset.source_hashes or {})
         if not available:
@@ -36,15 +37,7 @@ class OperationsService:
 
     def quality(self, version):
         if version != VERSION:
-            receipts = self.table(version, "receipts")
-            orders = self.orders(version)
-            if receipts is None or orders is None:
-                return None
-            suppliers = {r["po_id"]: r["supplier_id"] for r in orders}
-            return [{"inspection_reference": r["receipt_id"], "supplier_id": suppliers.get(r["po_id"]),
-                     "material_id": r["material_id"], "inspected_kg": r["received_kg"],
-                     "accepted_kg": r["accepted_kg"], "rejected_kg": r["rejected_kg"],
-                     "date": r["date"], "basis": "SIMULATED_RECEIPT"} for r in receipts]
+            return None
         inspections = self.table(version, "quality_inspections")
         receipts = self.table(version, "goods_receipts")
         orders = self.orders(version)
@@ -61,6 +54,51 @@ class OperationsService:
                     "inspected_kg": receipt["received_qty_kg"], "accepted_kg": receipt["accepted_qty_kg"],
                     "rejected_kg": inspection["rejected_qty_kg"], "basis": "SYNTHETIC_INSPECTION"})
         return rows
+
+    def receipt_quality(self, version):
+        receipts = self.table(version, "receipts") if version != VERSION else None
+        if receipts is None:
+            return None
+        return {"received_kg": sum(r["received_kg"] for r in receipts),
+                "accepted_kg": sum(r["accepted_kg"] for r in receipts),
+                "rejected_kg": sum(r["rejected_kg"] for r in receipts),
+                "basis": "SIMULATED_RECEIPT_OUTCOMES"}
+
+    def quality_summary(self, version, supplier_id=None):
+        _, snapshot = self.intelligence.snapshot(version)
+        rows = self.quality(version)
+        if rows is None:
+            return {"status": "NOT_AVAILABLE", "inspected_kg": None, "accepted_kg": None,
+                    "rejected_kg": None, "rejected_pct": None, "partial_rejections": None, "trends": []}
+        rows = [r for r in rows if r.get("date") and r["date"] <= snapshot.isoformat()
+                and (supplier_id is None or r["supplier_id"] == supplier_id)]
+        if supplier_id is not None and not rows:
+            return {"status": "INSUFFICIENT_DATA", "inspected_kg": None, "accepted_kg": None,
+                    "rejected_kg": None, "rejected_pct": None, "partial_rejections": None, "trends": []}
+        months = {}
+        for r in rows:
+            month = r["date"][:7]
+            bucket = months.setdefault(month, {"month": month, "inspected_kg": 0, "accepted_kg": 0,
+                                                "rejected_kg": 0, "partial_rejections": 0})
+            for field in ("inspected_kg", "accepted_kg", "rejected_kg"):
+                bucket[field] += r[field]
+            bucket["partial_rejections"] += int(r["accepted_kg"] > 0 and r["rejected_kg"] > 0)
+        trends = [months[m] for m in sorted(months)]
+        totals = {field: sum(m[field] for m in trends)
+                  for field in ("inspected_kg", "accepted_kg", "rejected_kg", "partial_rejections")}
+        return {"status": "AVAILABLE" if rows else "INSUFFICIENT_DATA", **totals,
+                "rejected_pct": 100 * totals["rejected_kg"] / totals["inspected_kg"]
+                                if totals["inspected_kg"] else None, "trends": trends}
+
+    def supplier_score(self, version, supplier_id, profile, weights=ScoreWeights()):
+        _, snapshot = self.intelligence.snapshot(version)
+        components, basis = supplier_evidence(
+            supplier_id, snapshot, self.orders(version),
+            self.table(version, "shipments"), self.table(version, "supplier_material_terms"),
+            self.quality(version))
+        qualification = qualification_at(self.table(version, "supplier_qualifications"), supplier_id, None, snapshot)
+        return {**supplier_score(profile, weights, components), "evidence_basis": basis,
+                "qualification_history": qualification["history"]}
 
     def shipments(self, version):
         ships = self.table(version, "shipments")
@@ -137,14 +175,16 @@ class OperationsService:
         _, materials, sources = self.intelligence.materials(version)
         if not any(r["material_id"] == material_id for r in materials):
             raise ValueError("Material not found")
-        # Commercial terms are frozen synthetic evidence, never qualification.
-        terms = self.table(VERSION, "supplier_material_terms")
+        _, snapshot = self.intelligence.snapshot(version)
+        terms = self.table(version, "supplier_material_terms")
+        history = self.table(version, "supplier_qualifications")
         by_supplier = {r["supplier_id"]: r for r in terms or [] if r["material_id"] == material_id}
         candidates = []
         for source in sources.get(material_id, []):
             term = by_supplier.get(source["supplier_id"], {})
-            candidates.append({"supplier_id": source["supplier_id"], "qualification_status": "UNKNOWN",
-                "compatible": True, "lot_size_kg": term.get("lot_size_kg"), "moq_kg": term.get("moq_kg"),
+            qualification = qualification_at(history, source["supplier_id"], material_id, snapshot)
+            candidates.append({"supplier_id": source["supplier_id"], "qualification_status": qualification["status"],
+                "compatible": qualification["compatible"], "lot_size_kg": term.get("lot_size_kg"), "moq_kg": term.get("moq_kg"),
                 "capacity_kg": term.get("monthly_capacity_kg"), "unit_price_inr": term.get("unit_price_inr"),
                 "lead_time_days": term.get("lead_time_days")})
         return procurement_candidates(required_kg, deadline_days, candidates)

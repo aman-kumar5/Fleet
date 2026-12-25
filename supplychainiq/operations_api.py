@@ -82,19 +82,38 @@ class RecommendationView(ResponseMetadata):
     recommendation: dict[str, Any] | None = None
     alternatives: list[dict[str, Any]] | None = None
     rejected: list[dict[str, Any]] | None = None
+    selection_reason: str | None = None
+    required_kg: float | None = None
+    inventory_position_kg: float | None = None
+    calculation_basis: str | None = None
 
 
 @router.get("/procurement/recommendations", response_model=RecommendationView)
 def recommendations(ops: Ops, dataset_version: Version = VERSION, material_id: int | None = None,
                     required_kg: Annotated[float | None, Query(gt=0)] = None,
+                    target_stock_kg: Annotated[float | None, Query(ge=0)] = None,
                     deadline_days: Annotated[int | None, Query(ge=0)] = None):
-    supplied = [value is not None for value in (material_id, required_kg, deadline_days)]
-    if any(supplied) and not all(supplied):
-        raise HTTPException(422, "material_id, required_kg and deadline_days must be supplied together")
-    if not any(supplied):
+    if all(value is None for value in (material_id, required_kg, target_stock_kg, deadline_days)):
         return {"dataset_version": dataset_version, **ops.recommendation(dataset_version)}
+    if material_id is None or deadline_days is None or (required_kg is None) == (target_stock_kg is None):
+        raise HTTPException(422, "Supply material_id, deadline_days and either required_kg or target_stock_kg")
+    position = None
+    basis = "User-supplied requirement"
+    if target_stock_kg is not None:
+        _, inventory = ops.intelligence.inventory(dataset_version)
+        item = next((r for r in inventory if r["material_id"] == material_id), None)
+        if item is None:
+            raise HTTPException(404, "Material not found")
+        position = item["inventory_position_kg"]
+        basis = "Target stock minus verified inventory position"
+        if position is None or target_stock_kg <= position:
+            return {"dataset_version": dataset_version, "provenance": "DERIVED",
+                    "status": "UNVERIFIED" if position is None else "NO_ORDER_REQUIRED",
+                    "approval_required": True, "inventory_position_kg": position, "calculation_basis": basis}
+        required_kg = target_stock_kg - position
     try:
         return {"dataset_version": dataset_version, "provenance": "OPTIMIZATION_OUTPUT",
+                "required_kg": required_kg, "inventory_position_kg": position, "calculation_basis": basis,
                 **ops.recommend_material(dataset_version, material_id, required_kg, deadline_days)}
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
@@ -116,6 +135,10 @@ class QualitySummary(ResponseMetadata):
     inspected_kg: float | None
     rejected_kg: float | None
     rejected_pct: float | None
+    accepted_kg: float | None
+    partial_rejections: int | None
+    trends: list[dict[str, Any]]
+    receipt_outcomes: dict[str, Any] | None
 
 
 class SupplierQuality(ResponseMetadata):
@@ -126,20 +149,18 @@ class SupplierQuality(ResponseMetadata):
     provenance: str
     inspected_kg: float | None
     rejected_kg: float | None
+    accepted_kg: float | None
+    rejected_pct: float | None
+    partial_rejections: int | None
+    trends: list[dict[str, Any]]
 
 
 @router.get("/quality", response_model=QualitySummary)
 def quality(ops: Ops, dataset_version: Version = VERSION):
     _, snapshot = ops.intelligence.snapshot(dataset_version)
-    rows = ops.quality(dataset_version)
-    inspected = sum(r["inspected_kg"] for r in rows or [])
-    rejected = sum(r["rejected_kg"] for r in rows or [])
     return {"dataset_version": dataset_version, "snapshot_date": snapshot, "provenance": "DERIVED",
-            "status": "NOT_AVAILABLE" if rows is None else "AVAILABLE",
-            "basis": "SIMULATED_RECEIPTS" if dataset_version != VERSION else "SYNTHETIC_INSPECTIONS",
-            "inspected_kg": inspected if rows is not None else None,
-            "rejected_kg": rejected if rows is not None else None,
-            "rejected_pct": 100*rejected/inspected if inspected else None}
+            "basis": "SYNTHETIC_INSPECTIONS", **ops.quality_summary(dataset_version),
+            "receipt_outcomes": ops.receipt_quality(dataset_version)}
 
 
 @router.get("/quality/inspections", response_model=EvidencePage)
@@ -152,12 +173,8 @@ def inspections(ops: Ops, dataset_version: Version = VERSION, q: str = "", desce
 @router.get("/quality/suppliers/{supplier_id}", response_model=SupplierQuality)
 def supplier_quality(supplier_id: int, ops: Ops, dataset_version: Version = VERSION):
     _, snapshot = ops.intelligence.snapshot(dataset_version)
-    rows = ops.quality(dataset_version)
-    filtered = [r for r in rows or [] if r["supplier_id"] == supplier_id]
     return {"dataset_version": dataset_version, "snapshot_date": snapshot, "supplier_id": supplier_id,
-            "status": "AVAILABLE" if filtered else "INSUFFICIENT_DATA", "provenance": "DERIVED",
-            "inspected_kg": sum(r["inspected_kg"] for r in filtered) if filtered else None,
-            "rejected_kg": sum(r["rejected_kg"] for r in filtered) if filtered else None}
+            "provenance": "DERIVED", **ops.quality_summary(dataset_version, supplier_id)}
 
 
 @router.get("/fleet", response_model=EvidencePage)

@@ -1,27 +1,29 @@
 """Constrained prototype decisions over explicit evidence."""
-from math import ceil
+from math import isfinite
+from .inventory import round_order
 
 
 def procurement_candidates(required_kg, deadline_days, candidates):
-    if required_kg <= 0 or deadline_days < 0:
+    if not isfinite(required_kg) or not isfinite(deadline_days) or required_kg <= 0 or deadline_days < 0:
         raise ValueError("Positive quantity and nonnegative deadline required")
     feasible, rejected = [], []
     for candidate in candidates:
         reasons = []
         if candidate.get("qualification_status") != "QUALIFIED":
             reasons.append("NOT_QUALIFIED")
-        if not candidate.get("compatible"):
-            reasons.append("INCOMPATIBLE")
+        if candidate.get("compatible") is not True:
+            reasons.append("COMPATIBILITY_UNVERIFIED" if candidate.get("compatible") is None else "INCOMPATIBLE")
         lot = candidate.get("lot_size_kg")
         moq = candidate.get("moq_kg")
         capacity = candidate.get("capacity_kg")
         price = candidate.get("unit_price_inr")
         lead = candidate.get("lead_time_days")
-        if any(v is None for v in (lot, moq, capacity, price, lead)) or (lot is not None and lot <= 0):
+        if (any(v is None or not isfinite(v) or v < 0 for v in (lot, moq, capacity, price, lead))
+                or lot == 0):
             reasons.append("MISSING_OR_INVALID_TERMS")
             quantity = None
         else:
-            quantity = ceil(max(required_kg, moq) / lot) * lot
+            quantity = round_order(required_kg, moq, lot)
             if quantity > capacity:
                 reasons.append("CAPACITY")
             if lead > deadline_days:
@@ -30,11 +32,16 @@ def procurement_candidates(required_kg, deadline_days, candidates):
             rejected.append({"supplier_id": candidate["supplier_id"], "reasons": reasons})
         else:
             feasible.append({"supplier_id": candidate["supplier_id"], "quantity_kg": quantity,
-                             "estimated_cost_inr": quantity*price, "lead_time_days": lead})
+                             "estimated_cost_inr": quantity*price, "lead_time_days": lead,
+                             "expected_delivery_days": lead,
+                             "constraints": {"moq_kg": moq, "lot_size_kg": lot, "capacity_kg": capacity,
+                                             "deadline_days": deadline_days}})
     feasible.sort(key=lambda r: (r["estimated_cost_inr"], r["lead_time_days"], r["supplier_id"]))
     return {"status": "AVAILABLE" if feasible else "NO_FEASIBLE_SOURCE",
             "recommendation": feasible[0] if feasible else None, "alternatives": feasible[1:],
-            "rejected": rejected, "approval_required": True}
+            "rejected": rejected, "approval_required": True,
+            "selection_reason": "Lowest estimated cost among qualified, compatible and feasible single-supplier offers"
+                                if feasible else "No candidate meets all required evidence and constraints"}
 
 
 def optimize_single_lane(route, shipment_kg, departure, vehicles, trips):

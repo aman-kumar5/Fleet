@@ -10,7 +10,7 @@ Most dataset-backed reads accept `dataset_version`, defaulting to `baseline-2026
 
 Typed responses include a UTC `generated_at` timestamp. This is response generation time, and the snapshot date describes the data. Errors include a readable `detail` and a machine-readable `code`. Request validation also includes field locations and messages.
 
-Inventory uses available stock and calendar-day demand windows. Historical open inbound remains unverified. Missing supplier performance remains null. Qualification is unknown without approved evidence. V2 quality summaries use simulated receipts, while inspection records remain unavailable where no inspections were generated. Fleet and route views likewise require their corresponding source artifacts.
+Inventory uses available stock and calendar-day demand windows. Historical open inbound remains unverified. Missing supplier performance remains null. Qualification is unknown without approved evidence. V2 receipt outcomes are reported separately from inspection metrics, which remain unavailable where no inspections were generated. Fleet and route views likewise require their corresponding source artifacts.
 
 ## Routes
 

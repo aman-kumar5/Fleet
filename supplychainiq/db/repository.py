@@ -24,7 +24,7 @@ class SnapshotRepository:
                   .where(DemandDaily.dataset_version == version, DemandDaily.date >= start, DemandDaily.date <= as_of)
                   .group_by(DemandDaily.material_id).subquery())
         query = (select(InventorySnapshot, Material.description, MaterialAttribute.category,
-                        MaterialAttribute.standard_cost_inr, demand.c.total, demand.c.observed)
+                        MaterialAttribute.standard_cost_inr, demand.c.total, demand.c.observed, MaterialAttribute.unit)
                  .join(Material, Material.material_id == InventorySnapshot.material_id)
                  .join(MaterialAttribute, (MaterialAttribute.material_id == InventorySnapshot.material_id) &
                        (MaterialAttribute.dataset_version == InventorySnapshot.dataset_version))
