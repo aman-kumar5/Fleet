@@ -1,5 +1,5 @@
 from datetime import date, datetime, timezone
-from sqlalchemy import BigInteger, Date, DateTime, Float, ForeignKey, ForeignKeyConstraint, Index, Integer, JSON, String
+from sqlalchemy import BigInteger, Date, DateTime, Float, ForeignKey, ForeignKeyConstraint, Index, Integer, JSON, String, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -13,6 +13,12 @@ class DatasetRecord(Base):
     version: Mapped[str] = mapped_column(String(80), primary_key=True)
     snapshot_date: Mapped[date] = mapped_column(Date)
     source_hashes: Mapped[dict] = mapped_column(JSON)
+    mode: Mapped[str] = mapped_column(String(20), default="UNKNOWN", server_default=text("'UNKNOWN'"))
+    run_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    generator_version: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    seed: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    validation_status: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    reconciliation_status: Mapped[str | None] = mapped_column(String(40), nullable=True)
     details: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
@@ -108,6 +114,6 @@ class SupplierPerformance(Base):
     supplier_id: Mapped[int] = mapped_column(ForeignKey("master.suppliers.supplier_id"), primary_key=True)
     month: Mapped[date] = mapped_column(Date, primary_key=True)
     receipts: Mapped[int] = mapped_column(Integer)
-    on_time_receipts: Mapped[int] = mapped_column(Integer)
+    on_time_receipts: Mapped[int | None] = mapped_column(Integer, nullable=True)
     received_kg: Mapped[float] = mapped_column(Float)
     rejected_kg: Mapped[float] = mapped_column(Float)

@@ -268,13 +268,14 @@ def dashboard(svc: Service, dataset_version: Version = VERSION, window_days: Win
     counts = Counter(svc.repository.session.scalars(select(MaterialSupplier.material_id)).all())
     receipts = sum(r["receipts"] for r in supplier_rows)
     ontime = sum(r["receipts"]*(r["on_time_pct"] or 0)/100 for r in supplier_rows)
+    known_ontime = all(r["on_time_pct"] is not None for r in supplier_rows if r["receipts"])
     return {"dataset_version":dataset_version,"snapshot_date":snapshot,"provenance":"SYNTHETIC_OPERATIONAL",
             "materials":len(inventory_rows),"suppliers":len(supplier_rows),"listed_pairs":pair_count,
             "single_listed_materials":sum(n == 1 for n in counts.values()),
             "low_cover_materials":sum(r["cover_state"] == "LOW_COVER" for r in inventory_rows),
             "zero_on_hand_materials":sum(r["on_hand_kg"] == 0 for r in inventory_rows),
             "inventory_value_inr":sum(r["estimated_value_inr"] for r in inventory_rows),
-            "on_time_receipts_pct":100*ontime/receipts if receipts else None,"cover_window_days":window_days}
+            "on_time_receipts_pct":100*ontime/receipts if receipts and known_ontime else None,"cover_window_days":window_days}
 
 
 @app.get("/api/v1/materials", response_model=MaterialPage)

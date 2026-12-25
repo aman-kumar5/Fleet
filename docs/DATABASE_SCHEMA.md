@@ -1,6 +1,6 @@
 # Database schema
 
-Migrations `0001_foundation` through `0004_assistant_sessions` create the implemented PostgreSQL schemas.
+Migrations `0001_foundation` through `0005_registry_metadata` create and evolve the implemented PostgreSQL schemas.
 
 | Schema | Tables |
 |---|---|
@@ -11,6 +11,8 @@ Migrations `0001_foundation` through `0004_assistant_sessions` create the implem
 | simulation | scenario_runs |
 | assistant | sessions |
 
-Master identities retain supplied IDs. The registry records source hashes and dataset metadata. Historical evidence and V2 artifacts are preserved as versioned JSON rows. Inventory and demand have typed projections for queries. This is a prototype storage choice. High-volume operational workloads will need normalized domain tables and measured indexing.
+Master identities retain supplied IDs. The registry records source hashes, mode, run ID, generator version, seed, validation and reconciliation status. Historical evidence and V2 artifacts are preserved as versioned JSON rows. Inventory, demand and monthly supplier performance have typed projections for queries. V2 on-time receipt counts remain unknown when no promised arrival date exists. This is a prototype storage choice. High-volume operational workloads will need normalized domain tables and measured indexing.
 
 Scenario results and assistant conversations use separate schemas. Unverified inbound is excluded from inventory position. The disposable PostgreSQL integration test executes the migrations and checks ingestion, repeat ingestion, foreign keys, indexes, duplicate keys and rollback.
+
+See [Phase 2 database integration](PHASE_2_DATABASE_INTEGRATION.md) for commands, reporting and migration limitations.

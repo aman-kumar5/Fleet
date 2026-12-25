@@ -9,7 +9,7 @@ from sqlalchemy.pool import StaticPool
 
 from supplychainiq.db.ingest import DATA, ingest
 from supplychainiq.db.ingest_v2 import ingest_v2, sha256
-from supplychainiq.db.models import Base, DatasetArtifact, DatasetRecord, InventorySnapshot
+from supplychainiq.db.models import Base, DatasetArtifact, DatasetRecord, InventorySnapshot, SupplierPerformance
 from supplychainiq.generation.config import GenerationConfig
 from supplychainiq.generation.run import INPUTS
 from supplychainiq.generation.simulator import simulate
@@ -29,6 +29,8 @@ class V2IngestionTests(unittest.TestCase):
                 # Use a real master identity for the database projection.
                 material_id = 1340890
                 for frame in tables.values():
+                    if "supplier_id" in frame:
+                        frame["supplier_id"] = 159518
                     if "material_id" in frame:
                         frame["material_id"] = material_id
                     if "material_id" not in frame and "kg_per_piece" in frame:
@@ -49,6 +51,12 @@ class V2IngestionTests(unittest.TestCase):
                 with Session(engine) as session, session.begin():
                     self.assertEqual(ingest_v2(session, folder, "v2-test")["inserted"], 0)
                     self.assertEqual(session.get(DatasetRecord, "v2-test").details["seed"], 7)
+                    self.assertEqual(session.get(DatasetRecord, "v2-test").mode, "V2")
+                    performance = session.scalars(select(SupplierPerformance).where(
+                        SupplierPerformance.dataset_version == "v2-test")).all()
+                    self.assertTrue(performance)
+                    self.assertTrue(all(r.on_time_receipts is None for r in performance))
+                    self.assertEqual(sum(r.receipts for r in performance), len(tables["receipts"]))
                     self.assertGreater(session.scalar(select(func.count()).select_from(DatasetArtifact)), 0)
                     self.assertGreater(session.scalar(select(func.count()).select_from(InventorySnapshot)
                         .where(InventorySnapshot.dataset_version == "v2-test")), 0)

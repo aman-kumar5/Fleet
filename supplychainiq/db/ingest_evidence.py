@@ -1,6 +1,8 @@
 """Import selected historical evidence as immutable, versioned artifact rows."""
 import json
 import os
+import argparse
+from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import create_engine, func, insert, select
@@ -9,6 +11,7 @@ from sqlalchemy.orm import Session
 from .ingest import DATA, ROOT, VERSION
 from .ingest_v2 import sha256
 from .models import DatasetArtifact, DatasetRecord
+from .ingestion_report import emit_report, failed_report
 
 TABLES = ("purchase_orders", "purchase_order_lines", "goods_receipts", "quality_inspections",
           "vehicles", "vehicle_trips", "trip_shipments", "routes", "shipments", "delivery_events",
@@ -30,7 +33,12 @@ def ingest_evidence(session: Session):
         hashes[name] = digest
     details = dict(dataset.details or {})
     if details.get("evidence_hashes") == hashes:
-        return {"status": "SKIPPED", "rows": 0}
+        count = details.get("evidence_rows")
+        if count is None:
+            count = session.scalar(select(func.count()).select_from(DatasetArtifact).where(
+                DatasetArtifact.dataset_version == VERSION, DatasetArtifact.table_name.in_(TABLES)))
+        return {"status": "SKIPPED", "dataset_version": VERSION, "count_basis": "artifact_rows",
+                "inserted": 0, "updated": 0, "skipped": count, "rejected": 0, "rows": 0}
     if details.get("evidence_hashes"):
         raise ValueError("Historical evidence changed for an existing dataset")
     count = session.scalar(select(func.count()).select_from(DatasetArtifact)
@@ -46,16 +54,23 @@ def ingest_evidence(session: Session):
                 {"dataset_version": VERSION, "table_name": table, "row_number": start+i, "payload": row}
                 for i, row in enumerate(records)])
         total += len(frame)
-    dataset.details = {**details, "evidence_hashes": hashes}
-    return {"status": "INSERTED", "rows": total}
+    dataset.details = {**details, "evidence_hashes": hashes, "evidence_rows": total}
+    return {"status": "INSERTED", "dataset_version": VERSION, "count_basis": "artifact_rows",
+            "inserted": total, "updated": 0, "skipped": 0, "rejected": 0, "rows": total}
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", type=Path, help="Write the ingestion outcome as JSON")
+    args = parser.parse_args()
     engine = create_engine(os.environ["DATABASE_URL"])
     try:
         with Session(engine) as session, session.begin():
             report = ingest_evidence(session)
-        print(json.dumps(report))
+        emit_report(report, args.report)
+    except ValueError as exc:
+        emit_report(failed_report(VERSION, exc), args.report)
+        raise SystemExit(1) from exc
     finally:
         engine.dispose()
 

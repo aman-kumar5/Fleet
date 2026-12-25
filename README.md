@@ -40,7 +40,7 @@ Choose a new output directory for each run.
 
 ```text
 python -m supplychainiq.generation.run --output data/generated/my_run --seed 42 --scenario BASELINE
-python -m supplychainiq.db.ingest_v2 --run data/generated/my_run --version v2-my-run
+python -m supplychainiq.db.ingest_v2 --run data/generated/my_run --version v2-my-run --report reports/ingestion/my-run.json
 ```
 
 Select the registered version with the `dataset_version` query parameter. Ingestion validates source hashes, output hashes and reconciliation before writing. Historical master ingestion must run first. Repeating the same ingestion is safe.
@@ -70,6 +70,7 @@ The backend and responsive control tower are implemented as a prototype. The fro
 ## References
 
 * [Implementation verification](docs/IMPLEMENTATION_VERIFICATION.md)
+* [Phase 2 database integration](docs/PHASE_2_DATABASE_INTEGRATION.md)
 * [Defect register](docs/DEFECT_REGISTER.md)
 * [Data audit](docs/DATA_AUDIT.md)
 * [Generation semantics](docs/DATA_GENERATION_SEMANTICS.md)

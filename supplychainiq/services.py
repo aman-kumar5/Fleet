@@ -66,7 +66,7 @@ class IntelligenceService:
         for supplier, pairs, receipts, ontime, received, rejected in self.repository.suppliers(version,as_of):
             rows.append({"supplier_id":supplier.supplier_id,"name":supplier.name,"listed_materials":pairs or 0,
                          "qualification_status":"UNKNOWN","receipts":receipts or 0,
-                         "on_time_pct":100*ontime/receipts if receipts else None,
+                         "on_time_pct":100*ontime/receipts if receipts and ontime is not None else None,
                          "rejected_pct":100*rejected/received if received else None,
                          "identity_provenance":"REAL_MASTER","performance_provenance":"SYNTHETIC_OPERATIONAL"})
         return as_of, rows
