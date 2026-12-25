@@ -65,6 +65,10 @@ class SnapshotRepository:
             .order_by(MaterialSupplier.material_id, Supplier.supplier_id)
         ).all()
 
+    def listed_source_counts(self):
+        return self.session.execute(select(MaterialSupplier.material_id, func.count())
+                                    .group_by(MaterialSupplier.material_id)).all()
+
     def artifact_rows(self, version: str, table: str):
         return self.session.scalars(select(DatasetArtifact.payload).where(
             DatasetArtifact.dataset_version == version, DatasetArtifact.table_name == table

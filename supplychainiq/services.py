@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 from typing import NamedTuple
 from .db.repository import SnapshotRepository
-from .inventory import InventoryPosition
+from .inventory import InventoryPosition, reorder_point
 from .forecasting import evaluate
 from .db.ingest import VERSION
 
@@ -65,11 +65,44 @@ class IntelligenceService:
         rows = []
         for supplier, pairs, receipts, ontime, received, rejected in self.repository.suppliers(version,as_of):
             rows.append({"supplier_id":supplier.supplier_id,"name":supplier.name,"listed_materials":pairs or 0,
-                         "qualification_status":"UNKNOWN","receipts":receipts or 0,
+                         "qualification_status":"UNKNOWN","receipts":receipts,
                          "on_time_pct":100*ontime/receipts if receipts and ontime is not None else None,
                          "rejected_pct":100*rejected/received if received else None,
                          "identity_provenance":"REAL_MASTER","performance_provenance":"SYNTHETIC_OPERATIONAL"})
         return as_of, rows
+
+    def dashboard(self, version: str, window: int):
+        snapshot, inventory = self.inventory(version, window)
+        _, suppliers = self.suppliers(version)
+        counts = self.repository.listed_source_counts()
+        receipts = sum(r["receipts"] or 0 for r in suppliers)
+        known_ontime = all(r["on_time_pct"] is not None for r in suppliers if r["receipts"])
+        ontime = sum((r["receipts"] or 0) * (r["on_time_pct"] or 0) / 100 for r in suppliers)
+        return {"dataset_version": version, "snapshot_date": snapshot, "provenance": "SYNTHETIC_OPERATIONAL",
+                "materials": len(inventory), "suppliers": len(suppliers),
+                "listed_pairs": sum(r["listed_materials"] for r in suppliers),
+                "single_listed_materials": sum(count == 1 for _, count in counts),
+                "low_cover_materials": sum(r["cover_state"] == "LOW_COVER" for r in inventory),
+                "zero_on_hand_materials": sum(r["on_hand_kg"] == 0 for r in inventory),
+                "inventory_value_inr": sum(r["estimated_value_inr"] for r in inventory),
+                "on_time_receipts_pct": 100 * ontime / receipts if receipts and known_ontime else None,
+                "cover_window_days": window}
+
+    def inventory_policy(self, version, material_id, window, lead_time_days, review_period_days, safety_stock_kg):
+        snapshot, rows = self.inventory(version, window)
+        row = next((r for r in rows if r["material_id"] == material_id), None)
+        if row is None:
+            raise DatasetUnavailable("Material snapshot not found")
+        daily = row["daily_demand_kg"]
+        point = (reorder_point(lead_time_days, daily, safety_stock_kg, review_period_days)
+                 if daily is not None else None)
+        position = row["inventory_position_kg"]
+        return {"dataset_version": version, "snapshot_date": snapshot, "material_id": material_id,
+                "provenance": "DERIVED", "policy_status": "UNAPPROVED_PROTOTYPE", "window_days": window,
+                "daily_demand_kg": daily, "lead_time_days": lead_time_days, "review_period_days": review_period_days,
+                "safety_stock_kg": safety_stock_kg, "reorder_point_kg": point, "inventory_position_kg": position,
+                "status": "INSUFFICIENT_DATA" if point is None else "UNVERIFIED" if position is None else
+                          "REORDER_REVIEW" if position < point else "COVERED"}
 
     def materials(self, version: str, window: int = 28):
         snapshot, inventory = self.inventory(version, window)

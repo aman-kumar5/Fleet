@@ -15,8 +15,7 @@ class OperationsService:
         if version == VERSION:
             available = name in TABLES and bool((dataset.details or {}).get("evidence_hashes"))
         else:
-            available = name in {"purchase_orders", "shipments", "shipment_events", "receipts",
-                                 "returns", "vehicle_trips", "rejection_events"}
+            available = "output/" + name + ".csv" in (dataset.source_hashes or {})
         if not available:
             return None
         key = (version, name)
@@ -39,6 +38,8 @@ class OperationsService:
         if version != VERSION:
             receipts = self.table(version, "receipts")
             orders = self.orders(version)
+            if receipts is None or orders is None:
+                return None
             suppliers = {r["po_id"]: r["supplier_id"] for r in orders}
             return [{"inspection_reference": r["receipt_id"], "supplier_id": suppliers.get(r["po_id"]),
                      "material_id": r["material_id"], "inspected_kg": r["received_kg"],
@@ -67,7 +68,7 @@ class OperationsService:
             return None
         if version != VERSION:
             receipts = self.table(version, "receipts")
-            by_id = {r["shipment_id"]: r for r in receipts}
+            by_id = {r["shipment_id"]: r for r in receipts or []}
             return [{**r, "receipt": by_id.get(r["shipment_id"])} for r in ships]
         receipts = self.table(version, "goods_receipts")
         orders = self.orders(version)
@@ -81,8 +82,9 @@ class OperationsService:
         rows = self.table(version, "delivery_events" if version == VERSION else "shipment_events")
         if rows is None:
             return None
-        return sorted([r for r in rows if r["shipment_id"] == shipment_id],
-                      key=lambda r: r.get("event_date", r.get("date", "")))
+        events = [{**r, "event_date": r.get("event_date", r.get("date"))}
+                  for r in rows if r["shipment_id"] == shipment_id]
+        return sorted(events, key=lambda r: r["event_date"] or "")
 
     def fleet(self, version):
         vehicles = self.table(version, "vehicles")

@@ -1,5 +1,7 @@
 """Typed read-only endpoints for imported operational evidence."""
 from datetime import date
+from datetime import datetime
+from typing import Any
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -17,6 +19,7 @@ from .generation.config import GenerationConfig
 from .simulations import list_runs, run_scenario
 from .optimization import optimize_single_lane
 from .assistant import OllamaUnavailable, chat
+from .api_contracts import EvidenceDetail, EvidencePage, ResponseMetadata, evidence_page
 from .db.models import AssistantSession
 from sqlalchemy import select
 
@@ -33,22 +36,23 @@ Offset = Annotated[int, Query(ge=0)]
 Version = Annotated[str, Query(min_length=1)]
 
 
-class EvidencePage(BaseModel):
-    dataset_version: str
-    snapshot_date: str
-    provenance: str = "SYNTHETIC_OPERATIONAL"
-    status: str
-    total: int
-    items: list[dict]
+SORT_FIELDS = {
+    "po_id": ("order_date", "ordered_kg", "supplier_id"),
+    "inspection_id": ("date", "rejected_kg", "supplier_id"),
+    "vehicle_id": ("trip_count", "utilization_pct"),
+    "trip_id": ("dispatch_date", "load_kg"),
+    "route_id": ("est_road_km", "est_drive_days"),
+    "location_id": ("name",),
+    "shipment_id": ("dispatch_date", "qty_kg"),
+    "event_id": ("start_date", "event_type"),
+    "event_date": ("event_type",),
+}
 
 
-def page(ops, version, rows, key, q, descending, limit, offset):
+def page(ops, version, rows, key, q, descending, limit, offset, sort=None):
     _, snapshot = ops.intelligence.snapshot(version)
-    status = "NOT_AVAILABLE" if rows is None else "AVAILABLE"
-    items = [r for r in (rows or []) if not q or q.casefold() in str(r).casefold()]
-    items.sort(key=lambda r: str(r.get(key, "")), reverse=descending)
-    return {"dataset_version": version, "snapshot_date": snapshot.isoformat(), "status": status,
-            "total": len(items), "items": items[offset:offset+limit]}
+    return evidence_page(version, snapshot, rows, key, q, descending, limit, offset,
+                         sort, SORT_FIELDS.get(key, ()))
 
 
 def detail(ops, version, rows, key, value):
@@ -64,15 +68,30 @@ def detail(ops, version, rows, key, value):
 
 @router.get("/procurement", response_model=EvidencePage)
 def procurement(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending: bool = False,
-                limit: Limit = 50, offset: Offset = 0):
-    return page(ops, dataset_version, ops.orders(dataset_version), "po_id", q, descending, limit, offset)
+                limit: Limit = 50, offset: Offset = 0, sort: str | None = None):
+    return page(ops, dataset_version, ops.orders(dataset_version), "po_id", q, descending, limit, offset, sort)
 
 
-@router.get("/procurement/recommendations")
+class RecommendationView(ResponseMetadata):
+    dataset_version: str
+    status: str
+    provenance: str
+    approval_required: bool
+    reason: str | None = None
+    recommendations: list[dict[str, Any]] | None = None
+    recommendation: dict[str, Any] | None = None
+    alternatives: list[dict[str, Any]] | None = None
+    rejected: list[dict[str, Any]] | None = None
+
+
+@router.get("/procurement/recommendations", response_model=RecommendationView)
 def recommendations(ops: Ops, dataset_version: Version = VERSION, material_id: int | None = None,
                     required_kg: Annotated[float | None, Query(gt=0)] = None,
                     deadline_days: Annotated[int | None, Query(ge=0)] = None):
-    if material_id is None or required_kg is None or deadline_days is None:
+    supplied = [value is not None for value in (material_id, required_kg, deadline_days)]
+    if any(supplied) and not all(supplied):
+        raise HTTPException(422, "material_id, required_kg and deadline_days must be supplied together")
+    if not any(supplied):
         return {"dataset_version": dataset_version, **ops.recommendation(dataset_version)}
     try:
         return {"dataset_version": dataset_version, "provenance": "OPTIMIZATION_OUTPUT",
@@ -81,14 +100,35 @@ def recommendations(ops: Ops, dataset_version: Version = VERSION, material_id: i
         raise HTTPException(404, str(exc)) from exc
 
 
-@router.get("/procurement/{order_id}")
+@router.get("/procurement/{order_id}", response_model=EvidenceDetail)
 def order_detail(order_id: str, ops: Ops, dataset_version: Version = VERSION):
     result = detail(ops, dataset_version, ops.orders(dataset_version), "po_id", order_id)
     result["lines"] = [r for r in ops.orders(dataset_version) if r["po_id"] == order_id]
     return result
 
 
-@router.get("/quality")
+class QualitySummary(ResponseMetadata):
+    dataset_version: str
+    snapshot_date: date
+    provenance: str
+    status: str
+    basis: str
+    inspected_kg: float | None
+    rejected_kg: float | None
+    rejected_pct: float | None
+
+
+class SupplierQuality(ResponseMetadata):
+    dataset_version: str
+    snapshot_date: date
+    supplier_id: int
+    status: str
+    provenance: str
+    inspected_kg: float | None
+    rejected_kg: float | None
+
+
+@router.get("/quality", response_model=QualitySummary)
 def quality(ops: Ops, dataset_version: Version = VERSION):
     _, snapshot = ops.intelligence.snapshot(dataset_version)
     rows = ops.quality(dataset_version)
@@ -104,12 +144,12 @@ def quality(ops: Ops, dataset_version: Version = VERSION):
 
 @router.get("/quality/inspections", response_model=EvidencePage)
 def inspections(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending: bool = False,
-                limit: Limit = 50, offset: Offset = 0):
+                limit: Limit = 50, offset: Offset = 0, sort: str | None = None):
     rows = ops.quality(dataset_version) if dataset_version == VERSION else None
-    return page(ops, dataset_version, rows, "inspection_id", q, descending, limit, offset)
+    return page(ops, dataset_version, rows, "inspection_id", q, descending, limit, offset, sort)
 
 
-@router.get("/quality/suppliers/{supplier_id}")
+@router.get("/quality/suppliers/{supplier_id}", response_model=SupplierQuality)
 def supplier_quality(supplier_id: int, ops: Ops, dataset_version: Version = VERSION):
     _, snapshot = ops.intelligence.snapshot(dataset_version)
     rows = ops.quality(dataset_version)
@@ -122,38 +162,52 @@ def supplier_quality(supplier_id: int, ops: Ops, dataset_version: Version = VERS
 
 @router.get("/fleet", response_model=EvidencePage)
 def fleet(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending: bool = False,
-          limit: Limit = 50, offset: Offset = 0):
+          limit: Limit = 50, offset: Offset = 0, sort: str | None = None):
     return page(ops, dataset_version, ops.fleet(dataset_version), "vehicle_id",
-                q, descending, limit, offset)
+                q, descending, limit, offset, sort)
 
 
 @router.get("/fleet/trips", response_model=EvidencePage)
 def trips(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending: bool = False,
-          limit: Limit = 50, offset: Offset = 0):
+          limit: Limit = 50, offset: Offset = 0, sort: str | None = None):
     return page(ops, dataset_version, ops.table(dataset_version, "vehicle_trips"), "trip_id",
-                q, descending, limit, offset)
+                q, descending, limit, offset, sort)
 
 
-@router.get("/fleet/{vehicle_id}")
+@router.get("/fleet/{vehicle_id}", response_model=EvidenceDetail)
 def vehicle(vehicle_id: str, ops: Ops, dataset_version: Version = VERSION):
     return detail(ops, dataset_version, ops.fleet(dataset_version), "vehicle_id", vehicle_id)
 
 
 @router.get("/routes", response_model=EvidencePage)
 def routes(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending: bool = False,
-           limit: Limit = 50, offset: Offset = 0):
+           limit: Limit = 50, offset: Offset = 0, sort: str | None = None):
     return page(ops, dataset_version, ops.table(dataset_version, "routes"), "route_id",
-                q, descending, limit, offset)
+                q, descending, limit, offset, sort)
 
 
 @router.get("/locations", response_model=EvidencePage)
 def locations(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending: bool = False,
-              limit: Limit = 50, offset: Offset = 0):
+              limit: Limit = 50, offset: Offset = 0, sort: str | None = None):
     return page(ops, dataset_version, ops.table(dataset_version, "locations"), "location_id",
-                q, descending, limit, offset)
+                q, descending, limit, offset, sort)
 
 
-@router.get("/routes/optimization")
+class RouteOptimizationView(ResponseMetadata):
+    dataset_version: str
+    status: str
+    route_id: str | None = None
+    reason: str | None = None
+    assignment: dict[str, Any] | None = None
+    alternatives: list[dict[str, Any]] | None = None
+    rejected: list[dict[str, Any]] | None = None
+    estimated_km: float | None = None
+    basis: str | None = None
+    provenance: str | None = None
+    distance_basis: str | None = None
+
+
+@router.get("/routes/optimization", response_model=RouteOptimizationView)
 def route_optimization(ops: Ops, route_id: str, shipment_kg: Annotated[float, Query(gt=0)],
                        departure_date: date, dataset_version: Version = VERSION):
     routes = ops.table(dataset_version, "routes")
@@ -169,16 +223,16 @@ def route_optimization(ops: Ops, route_id: str, shipment_kg: Annotated[float, Qu
             **optimize_single_lane(route, shipment_kg, departure_date.isoformat(), vehicles, trips)}
 
 
-@router.get("/routes/{route_id}")
+@router.get("/routes/{route_id}", response_model=EvidenceDetail)
 def route_detail(route_id: str, ops: Ops, dataset_version: Version = VERSION):
     return detail(ops, dataset_version, ops.table(dataset_version, "routes"), "route_id", route_id)
 
 
 @router.get("/shipments", response_model=EvidencePage)
 def shipments(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending: bool = False,
-              limit: Limit = 50, offset: Offset = 0):
+              limit: Limit = 50, offset: Offset = 0, sort: str | None = None):
     return page(ops, dataset_version, ops.shipments(dataset_version), "shipment_id",
-                q, descending, limit, offset)
+                q, descending, limit, offset, sort)
 
 
 @router.get("/shipments/{shipment_id}/events", response_model=EvidencePage)
@@ -191,41 +245,68 @@ def shipment_events(shipment_id: str, ops: Ops, dataset_version: Version = VERSI
     return result
 
 
-@router.get("/shipments/{shipment_id}")
+@router.get("/shipments/{shipment_id}", response_model=EvidenceDetail)
 def shipment_detail(shipment_id: str, ops: Ops, dataset_version: Version = VERSION):
     return detail(ops, dataset_version, ops.shipments(dataset_version), "shipment_id", shipment_id)
 
 
 @router.get("/disruptions", response_model=EvidencePage)
 def disruptions(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending: bool = False,
-                limit: Limit = 50, offset: Offset = 0):
+                limit: Limit = 50, offset: Offset = 0, sort: str | None = None):
     return page(ops, dataset_version, ops.disruptions(dataset_version), "event_id",
-                q, descending, limit, offset)
+                q, descending, limit, offset, sort)
 
 
-@router.get("/disruptions/{event_id}")
+@router.get("/disruptions/{event_id}", response_model=EvidenceDetail)
 def disruption_detail(event_id: str, ops: Ops, dataset_version: Version = VERSION):
     return detail(ops, dataset_version, ops.disruptions(dataset_version), "event_id", event_id)
 
 
-@router.get("/monitoring/datasets")
+class DatasetView(ResponseMetadata):
+    dataset_version: str
+    snapshot_date: date
+    created_at: datetime
+    details: dict[str, Any]
+
+
+class DatasetList(ResponseMetadata):
+    items: list[DatasetView]
+
+
+class ValidationView(ResponseMetadata):
+    dataset_version: str
+    snapshot_date: date
+    validation_status: str
+    reconciliation_status: str
+    checks: list[dict[str, Any]]
+    source_hashes: dict[str, str]
+
+
+@router.get("/monitoring/datasets", response_model=DatasetList)
 def datasets(ops: Ops):
     return {"items": [{"dataset_version": d.version, "snapshot_date": d.snapshot_date,
                        "created_at": d.created_at, "details": d.details or {}}
                       for d in ops.repo.datasets()]}
 
 
-@router.get("/monitoring/validation")
+@router.get("/monitoring/validation", response_model=ValidationView)
 def validation(ops: Ops, dataset_version: Version = VERSION):
     dataset, snapshot = ops.intelligence.snapshot(dataset_version)
     details = dataset.details or {}
     return {"dataset_version": dataset_version, "snapshot_date": snapshot,
-            "validation_status": details.get("validation_status", "UNVERIFIED"),
-            "reconciliation_status": details.get("reconciliation_status", "UNVERIFIED"),
+            "validation_status": dataset.validation_status or details.get("validation_status", "UNVERIFIED"),
+            "reconciliation_status": dataset.reconciliation_status or details.get("reconciliation_status", "UNVERIFIED"),
             "checks": details.get("checks", []), "source_hashes": dataset.source_hashes}
 
 
-@router.get("/monitoring/models")
+class ModelMonitoringView(ResponseMetadata):
+    status: str
+    models: list[str]
+    model_version: str
+    persisted_evaluations: bool
+
+
+@router.get("/monitoring/models", response_model=ModelMonitoringView)
 def model_monitoring():
     return {"status": "EVALUATED_ON_DEMAND", "models": list(MODELS),
             "model_version": "prototype-statistical-1", "persisted_evaluations": False}
@@ -242,12 +323,24 @@ class ScenarioRequest(BaseModel):
     extra_transit_days: int = Field(default=5, ge=1, le=90)
 
 
+class SimulationView(ResponseMetadata):
+    run_id: str
+    created_at: datetime
+    configuration: dict[str, Any]
+    source_hashes: dict[str, str]
+    results: dict[str, Any]
+
+
+class SimulationList(ResponseMetadata):
+    items: list[SimulationView]
+
+
 def run_view(row):
     return {"run_id": row.run_id, "created_at": row.created_at, "configuration": row.configuration,
             "source_hashes": row.source_hashes, "results": row.results}
 
 
-@router.post("/simulations")
+@router.post("/simulations", response_model=SimulationView)
 def simulate_scenario(request: ScenarioRequest, session: Annotated[Session, Depends(get_session)]):
     try:
         config = GenerationConfig(**request.model_dump())
@@ -261,12 +354,12 @@ def simulate_scenario(request: ScenarioRequest, session: Annotated[Session, Depe
         raise HTTPException(422, str(exc)) from exc
 
 
-@router.get("/simulations")
+@router.get("/simulations", response_model=SimulationList)
 def simulations(session: Annotated[Session, Depends(get_session)]):
     return {"items": [run_view(row) for row in list_runs(session)]}
 
 
-@router.get("/simulations/{run_id}")
+@router.get("/simulations/{run_id}", response_model=SimulationView)
 def simulation_detail(run_id: str, session: Annotated[Session, Depends(get_session)]):
     row = session.get(SimulationRun, run_id)
     if row is None:
@@ -280,7 +373,32 @@ class ChatRequest(BaseModel):
     session_id: str | None = None
 
 
-@router.post("/assistant/chat")
+class ChatResponse(ResponseMetadata):
+    session_id: str
+    question: str
+    answer: str
+    evidence: list[dict[str, Any]]
+    model: str
+    status: str
+
+
+class SessionSummary(ResponseMetadata):
+    session_id: str
+    created_at: datetime
+    turn_count: int
+
+
+class SessionList(ResponseMetadata):
+    items: list[SessionSummary]
+
+
+class SessionDetail(ResponseMetadata):
+    session_id: str
+    created_at: datetime
+    turns: list[dict[str, Any]]
+
+
+@router.post("/assistant/chat", response_model=ChatResponse)
 def assistant_chat(request: ChatRequest, session: Annotated[Session, Depends(get_session)]):
     from .services import DatasetUnavailable
     try:
@@ -299,14 +417,14 @@ def assistant_chat(request: ChatRequest, session: Annotated[Session, Depends(get
         raise HTTPException(404 if request.session_id else 422, str(exc)) from exc
 
 
-@router.get("/assistant/sessions")
+@router.get("/assistant/sessions", response_model=SessionList)
 def assistant_sessions(session: Annotated[Session, Depends(get_session)]):
     rows = session.scalars(select(AssistantSession).order_by(AssistantSession.created_at.desc()).limit(100)).all()
     return {"items": [{"session_id": r.session_id, "created_at": r.created_at,
                        "turn_count": len(r.turns)} for r in rows]}
 
 
-@router.get("/assistant/sessions/{session_id}")
+@router.get("/assistant/sessions/{session_id}", response_model=SessionDetail)
 def assistant_session(session_id: str, session: Annotated[Session, Depends(get_session)]):
     row = session.get(AssistantSession, session_id)
     if row is None:

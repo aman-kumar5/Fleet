@@ -3,7 +3,10 @@ from enum import IntEnum
 from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel
+from .api_contracts import ResponseMetadata
 from sqlalchemy.orm import Session
 from .db.ingest import VERSION
 from .db.repository import SnapshotRepository
@@ -11,7 +14,6 @@ from .db.session import DatabaseNotConfigured, get_session
 from .services import DatasetUnavailable, IntelligenceService
 from .forecasting import MODELS
 from .scoring import supplier_score
-from .inventory import reorder_point
 
 app = FastAPI(title="SupplyChainIQ", version="0.1.0")
 
@@ -39,28 +41,34 @@ class SupplierItem(BaseModel):
     name: str
     listed_materials: int
     qualification_status: str
-    receipts: int
+    receipts: int | None
     on_time_pct: float | None
     rejected_pct: float | None
     identity_provenance: str
     performance_provenance: str
 
 
-class InventoryPage(BaseModel):
+class InventoryPage(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     window_days: int
     demand_basis: str = "CALENDAR_DAYS"
     stock_basis: str = "AVAILABLE"
+    provenance: str = "SYNTHETIC_OPERATIONAL"
     total: int
+    limit: int
+    offset: int
     items: list[InventoryItem]
 
 
-class SupplierPage(BaseModel):
+class SupplierPage(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     performance_period: str
+    provenance: str = "MIXED_MASTER_AND_SYNTHETIC_OPERATIONAL"
     total: int
+    limit: int
+    offset: int
     items: list[SupplierItem]
 
 
@@ -69,14 +77,14 @@ class MaterialReference(BaseModel):
     description: str
 
 
-class SupplierDetail(BaseModel):
+class SupplierDetail(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     supplier: SupplierItem
     listed_materials: list[MaterialReference]
 
 
-class InventoryDetail(InventoryItem):
+class InventoryDetail(InventoryItem, ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     window_days: int
@@ -98,28 +106,31 @@ class MaterialItem(InventoryItem):
     identity_provenance: str
 
 
-class MaterialPage(BaseModel):
+class MaterialPage(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     window_days: int
+    provenance: str = "MIXED_MASTER_AND_SYNTHETIC_OPERATIONAL"
     total: int
+    limit: int
+    offset: int
     items: list[MaterialItem]
 
 
-class MaterialDetail(MaterialItem):
+class MaterialDetail(MaterialItem, ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     window_days: int
 
 
-class MaterialSources(BaseModel):
+class MaterialSources(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     material_id: int
     items: list[MaterialSource]
 
 
-class MaterialDependency(BaseModel):
+class MaterialDependency(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     material_id: int
@@ -129,7 +140,7 @@ class MaterialDependency(BaseModel):
     calculation_basis: str = "MASTER_LISTINGS_ONLY"
 
 
-class Dashboard(BaseModel):
+class Dashboard(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     provenance: str
@@ -160,12 +171,27 @@ Offset = Annotated[int, Query(ge=0)]
 
 @app.exception_handler(DatasetUnavailable)
 async def unavailable(_request: Request, exc: DatasetUnavailable):
-    return JSONResponse(status_code=404,content={"detail":str(exc)})
+    return JSONResponse(status_code=404,content={"detail":str(exc), "code":"DATASET_OR_SNAPSHOT_NOT_FOUND"})
 
 
 @app.exception_handler(DatabaseNotConfigured)
 async def no_database(_request: Request, exc: DatabaseNotConfigured):
-    return JSONResponse(status_code=503,content={"detail":str(exc)})
+    return JSONResponse(status_code=503,content={"detail":str(exc), "code":"DATABASE_NOT_CONFIGURED"})
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(_request: Request, exc: StarletteHTTPException):
+    code = {404: "NOT_FOUND", 422: "INVALID_REQUEST", 503: "UNAVAILABLE"}.get(exc.status_code, "HTTP_ERROR")
+    return JSONResponse(status_code=exc.status_code, headers=exc.headers,
+                        content={"detail": str(exc.detail), "code": code})
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_request: Request, exc: RequestValidationError):
+    fields = [{"location": list(error["loc"]), "message": error["msg"], "type": error["type"]}
+              for error in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": "Request validation failed",
+                                                  "code": "INVALID_REQUEST", "fields": fields})
 
 
 @app.get("/health")
@@ -188,7 +214,7 @@ def inventory(svc: Service, dataset_version: Version = VERSION, window_days: Win
     unknown = [r for r in rows if r[key] is None]
     rows = sorted(known,key=lambda r:r[key],reverse=descending) + unknown
     return {"dataset_version":dataset_version,"snapshot_date":snapshot,"window_days":window_days,
-            "total":len(rows),"items":rows[offset:offset+limit]}
+            "total":len(rows),"limit":limit,"offset":offset,"items":rows[offset:offset+limit]}
 
 
 @app.get("/api/v1/inventory/{material_id}", response_model=InventoryDetail)
@@ -211,7 +237,7 @@ def suppliers(svc: Service, dataset_version: Version = VERSION, q: str = "",
         r for r in rows if r[key] is None]
     return {"dataset_version":dataset_version,"snapshot_date":snapshot,
             "performance_period":f"{snapshot.year}-01-01/{snapshot.isoformat()}",
-            "total":len(rows),"items":rows[offset:offset+limit]}
+            "total":len(rows),"limit":limit,"offset":offset,"items":rows[offset:offset+limit]}
 
 
 @app.get("/api/v1/suppliers/{supplier_id}", response_model=SupplierDetail)
@@ -225,7 +251,22 @@ def supplier_detail(supplier_id: int, svc: Service, dataset_version: Version = V
             "listed_materials":[{"material_id":m.material_id,"description":m.description} for m in materials]}
 
 
-@app.get("/api/v1/suppliers/{supplier_id}/score")
+class SupplierScoreView(ResponseMetadata):
+    dataset_version: str
+    snapshot_date: date
+    supplier_id: int
+    provenance: str
+    components: dict[str, float | None]
+    weights: dict[str, float]
+    evidence_coverage: float
+    score: float | None
+    status: str
+    qualification_status: str
+    basis: str
+    sourcing_eligible: bool
+
+
+@app.get("/api/v1/suppliers/{supplier_id}/score", response_model=SupplierScoreView)
 def supplier_score_detail(supplier_id: int, svc: Service, dataset_version: Version = VERSION):
     snapshot, rows = svc.suppliers(dataset_version)
     profile = next((r for r in rows if r["supplier_id"] == supplier_id), None)
@@ -235,47 +276,34 @@ def supplier_score_detail(supplier_id: int, svc: Service, dataset_version: Versi
             "provenance": "DERIVED", **supplier_score(profile)}
 
 
-@app.get("/api/v1/inventory/{material_id}/policy")
+class InventoryPolicyView(ResponseMetadata):
+    dataset_version: str
+    snapshot_date: date
+    material_id: int
+    provenance: str
+    policy_status: str
+    window_days: int
+    daily_demand_kg: float | None
+    lead_time_days: float
+    review_period_days: float
+    safety_stock_kg: float
+    reorder_point_kg: float | None
+    inventory_position_kg: float | None
+    status: str
+
+
+@app.get("/api/v1/inventory/{material_id}/policy", response_model=InventoryPolicyView)
 def inventory_policy(material_id: int, svc: Service, lead_time_days: Annotated[float, Query(ge=0)],
                      review_period_days: Annotated[float, Query(ge=0)],
                      safety_stock_kg: Annotated[float, Query(ge=0)],
                      dataset_version: Version = VERSION, window_days: Window = 28):
-    snapshot, rows = svc.inventory(dataset_version, window_days)
-    row = next((r for r in rows if r["material_id"] == material_id), None)
-    if row is None:
-        raise HTTPException(404, "Material snapshot not found")
-    point = (reorder_point(lead_time_days, row["daily_demand_kg"], safety_stock_kg, review_period_days)
-             if row["daily_demand_kg"] is not None else None)
-    return {"dataset_version": dataset_version, "snapshot_date": snapshot, "material_id": material_id,
-            "provenance": "DERIVED", "policy_status": "UNAPPROVED_PROTOTYPE", "window_days": window_days,
-            "daily_demand_kg": row["daily_demand_kg"], "lead_time_days": lead_time_days,
-            "review_period_days": review_period_days, "safety_stock_kg": safety_stock_kg,
-            "reorder_point_kg": point, "inventory_position_kg": row["inventory_position_kg"],
-            "status": "INSUFFICIENT_DATA" if point is None else
-                      "UNVERIFIED" if row["inventory_position_kg"] is None else
-                      "REORDER_REVIEW" if row["inventory_position_kg"] < point else "COVERED"}
+    return svc.inventory_policy(dataset_version, material_id, window_days, lead_time_days,
+                                review_period_days, safety_stock_kg)
 
 
 @app.get("/api/v1/dashboard", response_model=Dashboard)
 def dashboard(svc: Service, dataset_version: Version = VERSION, window_days: Window = 28):
-    snapshot, inventory_rows = svc.inventory(dataset_version,window_days)
-    _, supplier_rows = svc.suppliers(dataset_version)
-    pair_count = sum(r["listed_materials"] for r in supplier_rows)
-    # Count relationships by material without assuming supplier qualification.
-    from collections import Counter
-    from .db.models import MaterialSupplier
-    from sqlalchemy import select
-    counts = Counter(svc.repository.session.scalars(select(MaterialSupplier.material_id)).all())
-    receipts = sum(r["receipts"] for r in supplier_rows)
-    ontime = sum(r["receipts"]*(r["on_time_pct"] or 0)/100 for r in supplier_rows)
-    known_ontime = all(r["on_time_pct"] is not None for r in supplier_rows if r["receipts"])
-    return {"dataset_version":dataset_version,"snapshot_date":snapshot,"provenance":"SYNTHETIC_OPERATIONAL",
-            "materials":len(inventory_rows),"suppliers":len(supplier_rows),"listed_pairs":pair_count,
-            "single_listed_materials":sum(n == 1 for n in counts.values()),
-            "low_cover_materials":sum(r["cover_state"] == "LOW_COVER" for r in inventory_rows),
-            "zero_on_hand_materials":sum(r["on_hand_kg"] == 0 for r in inventory_rows),
-            "inventory_value_inr":sum(r["estimated_value_inr"] for r in inventory_rows),
-            "on_time_receipts_pct":100*ontime/receipts if receipts and known_ontime else None,"cover_window_days":window_days}
+    return svc.dashboard(dataset_version, window_days)
 
 
 @app.get("/api/v1/materials", response_model=MaterialPage)
@@ -288,7 +316,7 @@ def materials(svc: Service, dataset_version: Version = VERSION, window_days: Win
             (not q or q.casefold() in r["description"].casefold() or q in str(r["material_id"]))]
     rows.sort(key=lambda r: r[sort], reverse=descending)
     return {"dataset_version": dataset_version, "snapshot_date": snapshot, "window_days": window_days,
-            "total": len(rows), "items": rows[offset:offset+limit]}
+            "total": len(rows), "limit": limit, "offset": offset, "items": rows[offset:offset+limit]}
 
 
 def material_record(svc, version, material_id, window=28):
@@ -324,7 +352,7 @@ class DemandObservation(BaseModel):
     demand_kg: float
 
 
-class DemandPage(BaseModel):
+class DemandPage(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     material_id: int
@@ -332,7 +360,7 @@ class DemandPage(BaseModel):
     history: list[DemandObservation]
 
 
-class ForecastResult(BaseModel):
+class ForecastResult(ResponseMetadata):
     dataset_version: str
     snapshot_date: date
     material_id: int
@@ -351,7 +379,16 @@ class ForecastResult(BaseModel):
     observed_days: int | None = None
 
 
-@app.get("/api/v1/demand/models")
+class DemandModelsView(ResponseMetadata):
+    models: list[str]
+    model_version: str
+    validation: str
+    horizon_days: int
+    status: str
+    lightgbm: str
+
+
+@app.get("/api/v1/demand/models", response_model=DemandModelsView)
 def demand_models():
     return {"models": list(MODELS), "model_version": "prototype-statistical-1",
             "validation": "3 chronological 7-day holdouts", "horizon_days": 91,
