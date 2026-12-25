@@ -18,7 +18,8 @@ export function CoverChart({ rows }: { rows: Record<string, unknown>[] }) {
     <ResponsiveContainer width="100%" height="100%"><BarChart data={bins} margin={{ top: 14, right: 12, bottom: 4, left: -20 }}>
       <CartesianGrid vertical={false} stroke="#e4ebed" strokeDasharray="3 4" />
       <XAxis dataKey="range" tick={{ ...axis, fontSize: 10 }} interval={0}
-        tickFormatter={value => String(value).replace(" d", "d")} axisLine={false} tickLine={false} />
+        tickFormatter={value => String(value) === "No demand" ? "No dem." : String(value).replace(/ d$/, "d")}
+        axisLine={false} tickLine={false} />
       <YAxis tick={axis} axisLine={false} tickLine={false} allowDecimals={false} />
       <Tooltip cursor={{ fill: "#eef5f5" }} />
       <Bar dataKey="count" name="Materials" fill="#007f82" radius={[5, 5, 0, 0]} maxBarSize={50} isAnimationActive={false} />
@@ -41,7 +42,7 @@ export function CategoryChart({ rows, field }: { rows: Record<string, unknown>[]
     const value = r[field]
     const key = field === "listed_materials" && typeof value === "number"
       ? value >= 5 ? "5+ materials" : value + (value === 1 ? " material" : " materials")
-      : String(value ?? "Unknown").replaceAll("_", " ")
+      : String(value ?? "Unknown").replaceAll("_", " ").toLowerCase().replace(/^./, c => c.toUpperCase())
     counts.set(key, (counts.get(key) ?? 0)+1)
   })
   const entries = [...counts.entries()].sort((a,b) => field === "listed_materials"

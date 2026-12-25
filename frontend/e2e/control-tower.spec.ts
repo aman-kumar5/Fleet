@@ -115,6 +115,18 @@ test("fleet trip filter uses vehicle IDs", async ({ page }) => {
   await expect(page.getByRole("table").getByText(vehicle, { exact: true }).first()).toBeVisible()
 })
 
+test("domain summaries and quality evidence", async ({ page }) => {
+  await page.goto("/materials")
+  await expect(page.getByRole("heading", { name: "Material dependencies" })).toBeVisible()
+  await page.getByRole("link", { name: "Review inventory" }).click()
+  await expect(page.getByRole("heading", { name: "Stock exposure" })).toBeVisible()
+  await page.goto("/quality")
+  await expect(page.getByRole("heading", { name: "Rejection trend" })).toBeVisible()
+  await expect(page.locator(".recharts-line").first()).toBeAttached()
+  await page.goto("/assistant")
+  await expect(page.getByRole("heading", { name: "Saved conversations" })).toBeVisible()
+})
+
 test("local assistant tool evidence", async ({ page }, info) => {
   test.skip(!process.env.RUN_OLLAMA_E2E || info.project.name !== "desktop", "Requires a running local Qwen model")
   test.setTimeout(240000)

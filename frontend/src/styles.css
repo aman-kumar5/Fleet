@@ -206,3 +206,21 @@ tbody tr:hover { background: #f7fafa; }
 }
 @media (max-width: 390px) { .record-count { display: none; } }
 @media (max-width: 340px) { .kpi-grid { grid-template-columns: 1fr; } }
+.insight-metrics { padding: 0 20px; }
+.insight-metric { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid #e8edef; }
+.insight-metric span { color: var(--muted); font-size: 12px; }
+.insight-metric strong { color: var(--text); font-size: 19px; font-weight: 600; letter-spacing: -.5px; text-align: right; overflow-wrap: anywhere; }
+.insight-metric small { font-size: 11px; font-weight: 500; color: var(--muted); }
+.insight-note { padding: 16px 20px 20px; }
+.insight-note p { margin-top: 9px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.insight-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; color: var(--primary); font-size: 12px; font-weight: 600; }
+.insight-link:hover { text-decoration: underline; }
+.evidence-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.session-history { border-top: 1px solid var(--border); padding: 16px 20px 20px; }
+.session-history h3, .basis-content summary { font-size: 14px; font-weight: 600; }
+.session-history .signal-item > span { display: flex; flex-direction: column; gap: 3px; }
+.basis-content summary { cursor: pointer; color: var(--primary); }
+@media (max-width: 767px) {
+  .insight-metrics { padding: 0 14px; }
+  .insight-note { padding: 12px 14px 16px; }
+}

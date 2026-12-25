@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { BrainCircuit, CalendarRange, CheckCircle2, ChevronDown, FlaskConical, Play, Send, Sparkles } from "lucide-react"
 import { useSearchParams } from "react-router"
+import { Link } from "react-router"
 import { useDataset } from "../layout"
 import { allRows, api, format, params, type Row } from "../lib/api"
 import { Button, Empty, ErrorState, Loading, Panel, Provenance } from "../components/ui"
@@ -122,16 +123,29 @@ export function SimulationPage() {
 type Evidence = { tool: string; source_ids: string[]; summary: string; calculation_basis: string; uncertainty: string; data: Row }
 type Turn = { question: string; answer: string; evidence: Evidence[]; model: string }
 type ChatResponse = Turn & { session_id: string; status: string }
+type SessionSummary = { session_id: string; created_at: string; turn_count: number }
+function evidencePath(evidence: Evidence, id: string) {
+  const tool = evidence.tool
+  if (tool === "get_material_suppliers" || tool === "get_dependency_report" || tool === "compare_suppliers")
+    return (id === evidence.source_ids[0] ? "/materials" : "/suppliers") + "?id=" + encodeURIComponent(id)
+  const page = /supplier/.test(tool) && !/material|compare/.test(tool) ? "/suppliers" :
+    /material|inventory|dependency|forecast/.test(tool) ? "/materials" :
+    /shipment/.test(tool) ? "/shipments" : null
+  return page ? page + "?id=" + encodeURIComponent(id) : null
+}
 export function AssistantPage() {
   const { version } = useDataset()
   const [input, setInput] = useState("")
   const [turns, setTurns] = useState<Turn[]>([])
   const [session, setSession] = useState<string | undefined>()
   const [evidence, setEvidence] = useState<Evidence | null>(null)
+  const sessions = useQuery({ queryKey: ["assistant-sessions"], queryFn: () => api<{ items: SessionSummary[] }>("/assistant/sessions") })
+  const restore = useMutation({ mutationFn: (id: string) => api<{ session_id: string; turns: Turn[] }>("/assistant/sessions/" + id),
+    onSuccess: data => { setSession(data.session_id); setTurns(data.turns); setEvidence(null); setInput("") } })
   const send = useMutation({ mutationFn: (question: string) => api<ChatResponse>("/assistant/chat", {
     method: "POST", body: JSON.stringify({ message: question, dataset_version: version, session_id: session }) }),
     onSuccess: response => { setSession(response.session_id); setTurns(t => [...t, response])
-      setEvidence(response.evidence[0] ?? null); setInput("") } })
+      setEvidence(response.evidence[0] ?? null); setInput(""); sessions.refetch() } })
   function submit(question: string) { if (question.trim()) send.mutate(question.trim()) }
   return <>
     <PageHeader title="AI Assistant" description="Ask questions backed by validated business tools and source evidence.">
@@ -158,8 +172,21 @@ export function AssistantPage() {
       </Panel>
       <Panel title="Evidence panel" subtitle="Tool results and calculation basis">
         {evidence ? <div className="basis-content"><Provenance value="DERIVED" /><h3>{evidence.tool}</h3>
-          <p>{evidence.summary}</p><details open><summary>Calculation details</summary><DetailFields row={evidence} /></details></div> :
+          <p>{evidence.summary}</p>
+          <div className="evidence-links">{evidence.source_ids.map(id => {
+            const path = evidencePath(evidence, id)
+            return path ? <Link className="insight-link" key={id} to={path}>Source {id} ↗</Link> : <span key={id}>Source {id}</span>
+          })}</div>
+          <details open><summary>Calculation details</summary><DetailFields row={evidence} /></details></div> :
           <Empty>Select a tool result to inspect its evidence.</Empty>}
+        <div className="session-history"><h3>Saved conversations</h3>
+          {sessions.isPending ? <Loading /> : sessions.isError ? <ErrorState message={sessions.error.message} retry={() => sessions.refetch()} /> :
+            sessions.data.items.length ? sessions.data.items.slice(0, 8).map(s =>
+              <button className="signal-item" key={s.session_id} onClick={() => restore.mutate(s.session_id)}>
+                <span><strong>{s.created_at.slice(0, 10)} · {s.turn_count} turns</strong><small>{s.session_id.slice(0, 8)}</small></span>
+              </button>) : <p className="muted">No saved conversations.</p>}
+          {restore.isError && <ErrorState message={restore.error.message} />}
+        </div>
       </Panel>
     </div>
   </>

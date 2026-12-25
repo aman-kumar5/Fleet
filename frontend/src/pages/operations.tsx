@@ -7,9 +7,10 @@ import { navigation } from "../navigation"
 import { allRows, api, format, params, type Row } from "../lib/api"
 import { Button, Empty, ErrorState, Loading, Panel, Provenance, Sheet } from "../components/ui"
 import { DataTable, DetailFields, Status, type Column } from "../components/data"
-import { CategoryChart, CoverChart } from "../components/charts"
+import { CategoryChart, CoverChart, TrendChart } from "../components/charts"
 const LaneMap = lazy(() => import("../components/lanemap").then(module => ({ default: module.LaneMap })))
 import { PageHeader } from "./dashboard"
+import { DomainInsight } from "../components/domain-insights"
 
 type Definition = { endpoint: string; id: string; fields: [string, string][]; category: string; basis: string }
 const definitions: Record<string, Definition> = {
@@ -24,6 +25,11 @@ const definitions: Record<string, Definition> = {
   disruptions: { endpoint: "/disruptions", id: "event_id", fields: [["event_id","Signal"],["event_type","Type"],["material_id","Material"],["supplier_id","Supplier"],["status","Status"],["basis","Evidence basis"]], category: "event_type", basis: "Source events and derived cover signals have distinct provenance. Low cover uses a prototype 10-day threshold." },
 }
 const statusKeys = new Set(["status", "cover_state", "dependency_status", "qualification_status", "result"])
+const chartTitles: Record<string, string> = {
+  routes: "Estimated lane map", suppliers: "Listed material coverage", materials: "Inventory cover distribution",
+  inventory: "Inventory cover distribution", procurement: "Purchase orders by status", quality: "Inspections by result",
+  fleet: "Vehicles by class", shipments: "Shipments by status", disruptions: "Signals by type",
+}
 
 function RecordEvidence({ kind, row }: { kind: string; row: Row }) {
   const { version } = useDataset()
@@ -113,6 +119,8 @@ export function OperationsPage({ kind }: { kind: string }) {
     queryFn: () => allRows("/locations", version) })
   const fleetSummary = useQuery({ queryKey: ["fleet-summary", version], enabled: kind === "fleet",
     queryFn: () => api<Row>("/fleet/summary" + params({ dataset_version: version })) })
+  const qualitySummary = useQuery({ queryKey: ["quality-summary", version], enabled: kind === "quality",
+    queryFn: () => api<{ status: string; trends: Row[]; partial_rejections: number | null }>("/quality" + params({ dataset_version: version })) })
   const materialList = useQuery({ queryKey: ["material-select", version], enabled: kind === "procurement",
     queryFn: () => allRows("/materials", version) })
   const rows = useMemo(() => (result.data?.items ?? []).filter(r => !status || String(r[category] ?? "Unknown") === status),
@@ -138,20 +146,26 @@ export function OperationsPage({ kind }: { kind: string }) {
     </Panel>}
     {result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} retry={() => result.refetch()} /> : <>
       <div className="analysis-grid">
-        <Panel title={kind === "routes" ? "Estimated lane map" : kind === "suppliers" ? "Listed material coverage" : kind === "inventory" || kind === "materials" ? "Inventory cover distribution" : "Evidence distribution"}
+        <Panel title={kind === "fleet" && fleetTab === "trips" ? "Trips by vehicle" : chartTitles[kind]}
           subtitle={kind === "routes" ? "Simulated locations and estimated connections" : "Record counts · " + result.data.snapshot_date}
           action={<Provenance value="DERIVED" />}>
           {kind === "routes" ? locations.isPending ? <Loading /> : locations.isError ? <ErrorState message={locations.error.message} /> :
             <Suspense fallback={<Loading />}><LaneMap routes={rows} locations={locations.data?.items ?? []} /></Suspense> :
             kind === "inventory" || kind === "materials" ? <CoverChart rows={rows} /> : <CategoryChart rows={rows} field={kind === "suppliers" ? "listed_materials" : category} />}
         </Panel>
-        <Panel title="Calculation basis" subtitle="Evidence and interpretation" className="basis-panel">
-          <div className="basis-content"><div className="basis-number">{format(rows.length)}</div><span className="muted">Records in view</span>
-            <p>{def.basis}</p><Provenance /><div className="basis-date">Snapshot {result.data.snapshot_date}</div></div>
-        </Panel>
+        <DomainInsight kind={kind === "fleet" && fleetTab === "trips" ? "fleet-trips" : kind}
+          rows={rows} snapshot={result.data.snapshot_date} />
       </div>
       {kind === "routes" && <ScenarioCalculator key={version} kind={kind} rows={result.data.items} />}
       {kind === "procurement" && materialList.data && <ScenarioCalculator key={version} kind={kind} rows={materialList.data.items} />}
+      {kind === "quality" && <Panel title="Rejection trend" subtitle="Monthly inspected quantities · kg" action={<Provenance value="DERIVED" />}>
+        {qualitySummary.isPending ? <Loading /> : qualitySummary.isError ?
+          <ErrorState message={qualitySummary.error.message} retry={() => qualitySummary.refetch()} /> :
+          qualitySummary.data.status !== "AVAILABLE" ? <Empty>Inspection evidence is unavailable for this dataset.</Empty> :
+          <><TrendChart rows={qualitySummary.data.trends} x="month" y="rejected_kg" name="Rejected (kg)" />
+            <div className="chart-caption"><span className="legend-dot" /> Rejected quantity
+              <span className="caption-divider" /> {format(qualitySummary.data.partial_rejections)} partial rejections</div></>}
+      </Panel>}
       <Panel title={kind === "quality" ? "Inspection evidence" : kind === "fleet" && fleetTab === "trips" ? "Trip records" : nav.title + " records"}
         subtitle="Search, sort and inspect source records" action={<Provenance />}>
         {result.data.status === "NOT_AVAILABLE" ? <Empty>Evidence is not available for this dataset.</Empty> :

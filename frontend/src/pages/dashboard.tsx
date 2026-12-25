@@ -50,11 +50,13 @@ export function DashboardPage() {
         </Panel>
         <Panel title="Priority signals" subtitle="Evidence requiring review" className="signals-panel">
           <div className="signal-list">
-            {low.slice(0, 3).map(row => <button className="signal-item" key={String(row.material_id)} onClick={() => setSignal(row)}>
+            {inventory.isPending ? <Loading /> : inventory.isError ?
+              <ErrorState message={inventory.error.message} retry={() => inventory.refetch()} /> :
+            low.slice(0, 3).map(row => <button className="signal-item" key={String(row.material_id)} onClick={() => setSignal(row)}>
               <span className="signal-icon"><AlertTriangle size={17} /></span><span><strong>{String(row.description)}</strong>
               <small>{format(row.days_of_cover)} days of cover · Material {String(row.material_id)}</small></span><ArrowRight size={15} />
             </button>)}
-            {!low.length && <p className="muted">No low-cover signals in this snapshot.</p>}
+            {inventory.isSuccess && !low.length && <p className="muted">No low-cover signals in this snapshot.</p>}
           </div>
           <Link className="panel-link" to="/disruptions">View disruption monitoring <ArrowRight size={15} /></Link>
         </Panel>
