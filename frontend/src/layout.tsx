@@ -11,16 +11,15 @@ const DatasetContext = createContext({ version: DEFAULT_DATASET, setVersion: (_v
 export const useDataset = () => useContext(DatasetContext)
 
 function Brand() {
-  return <div className="brand"><div className="brand-mark" aria-hidden="true">
-    <span /><span /><span />
-  </div><div className="brand-copy"><strong>SupplyChain<span>IQ</span></strong><small>KOHLER CONTROL TOWER</small></div></div>
+  return <div className="brand"><div className="brand-mark" aria-hidden="true">S</div>
+    <div className="brand-copy"><strong>SupplyChain<span>IQ</span></strong><small>KOHLER CONTROL TOWER</small></div></div>
 }
 function Sidebar({ close, collapsed = false, onToggle }: { close?: () => void; collapsed?: boolean; onToggle?: () => void }) {
   return <div className="sidebar-inner"><Brand /><nav aria-label="Main navigation">
     {groups.map(group => <div className="nav-group" key={group}><div className="nav-group-title">{group}</div>
       {navigation.filter(n => n.group === group).map(n => <NavLink key={n.path} to={n.path} end={n.path === "/"}
         onClick={close} title={n.title} className={({ isActive }) => "nav-link " + (isActive ? "active" : "")}>
-        <n.icon size={18} strokeWidth={1.7} /><span>{n.title}</span><i />
+        <n.icon size={18} strokeWidth={1.7} /><b className="nav-index" aria-hidden="true">{String(navigation.indexOf(n) + 1).padStart(2, "0")}</b><span>{n.title}</span><i />
       </NavLink>)}</div>)}
   </nav><div className="sidebar-footer"><span className="footer-indicator" /><div><strong>Prototype workspace</strong><small>Evidence environment</small></div>
     {onToggle && <Button variant="ghost" size="icon" className="sidebar-toggle" onClick={onToggle}

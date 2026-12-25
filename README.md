@@ -75,6 +75,7 @@ The backend and responsive control tower are implemented as a prototype. The fro
 * [Phase 4 core intelligence](docs/PHASE_4_CORE_INTELLIGENCE.md)
 * [Phase 5 logistics and Digital Twin](docs/PHASE_5_LOGISTICS_DIGITAL_TWIN.md)
 * [Phase 6 frontend review](docs/PHASE_6_FRONTEND_REVIEW.md)
+* [Project status and Phase 6.1 implementation plan](docs/PROJECT_STATUS_AND_PLAN_PHASE_6_1.md)
 * [Defect register](docs/DEFECT_REGISTER.md)
 * [Data audit](docs/DATA_AUDIT.md)
 * [Generation semantics](docs/DATA_GENERATION_SEMANTICS.md)

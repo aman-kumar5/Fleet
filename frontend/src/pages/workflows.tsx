@@ -9,6 +9,7 @@ import { Button, Empty, ErrorState, Loading, Panel, Provenance } from "../compon
 import { DataTable, DetailFields, Status } from "../components/data"
 import { TrendChart } from "../components/charts"
 import { PageHeader } from "./dashboard"
+import { MetricStrip } from "../components/metric-strip"
 
 type Forecast = { status: string; classification?: string; selected_model?: string; forecast?: number[]
   metrics?: Record<string, Record<string, number | null>>; validation?: string; model_version?: string }
@@ -29,6 +30,12 @@ export function DemandPage() {
         {(materials.data?.items ?? []).map(r => <option key={String(r.material_id)} value={String(r.material_id)}>{String(r.description)} · {String(r.material_id)}</option>)}
       </select>
     </PageHeader>
+    {history.data && <MetricStrip metrics={[
+      { label: "Recent demand", value: history.data.history.slice(-28).reduce((s, r) => s + r.demand_kg, 0), note: "Last 28 days · kg" },
+      { label: "History", value: history.data.history.length, note: "Recorded days" },
+      { label: "Forecast horizon", value: forecast.data?.status === "AVAILABLE" ? 13 : null, note: "Weeks" },
+      { label: "Model status", value: forecast.data?.status ?? null, note: "Per-material evaluation" },
+    ]} />}
     {history.isError ? <ErrorState message={history.error.message} retry={() => history.refetch()} /> : history.isPending ? <Loading /> :
       <div className="analysis-grid"><Panel title="Demand history" subtitle="Last 90 recorded calendar days · kg" action={<Provenance />}>
         <TrendChart rows={history.data.history} x="date" y="demand_kg" name="Demand (kg)" /></Panel>
@@ -77,6 +84,12 @@ export function SimulationPage() {
   const selected = materials.find(m => String(m.material_id) === material) ?? materials[0]
   return <>
     <PageHeader title="Digital Twin" description="Configure a disruption and compare its isolated simulation with the baseline." />
+    <MetricStrip metrics={[
+      { label: "Scenario", value: format(scenario), note: "Draft configuration" },
+      { label: "Duration", value: days, note: "Disruption days" },
+      { label: "Random seed", value: seed, note: "Paired comparison" },
+      { label: "Run state", value: run.isPending ? "Running" : result ? "Available" : "Draft", note: "Isolated simulation" },
+    ]} />
     <div className="analysis-grid"><Panel title="Scenario configuration" subtitle="Prototype assumptions · fixed-seed comparison" action={<Provenance value="SIMULATED_SCENARIO" />}>
       <form className="scenario-form" onSubmit={e => { e.preventDefault(); run.mutate() }}>
         <label>Scenario<select value={scenario} onChange={e => setScenario(e.target.value)}>{scenarios.map(s => <option key={s} value={s}>{format(s)}</option>)}</select></label>
@@ -177,7 +190,9 @@ export function AssistantPage() {
             const path = evidencePath(evidence, id)
             return path ? <Link className="insight-link" key={id} to={path}>Source {id} ↗</Link> : <span key={id}>Source {id}</span>
           })}</div>
-          <details open><summary>Calculation details</summary><DetailFields row={evidence} /></details></div> :
+          <details open><summary>Calculation basis</summary><p>{evidence.calculation_basis}</p>
+            <p>{evidence.uncertainty}</p></details>
+          <details><summary>Source data</summary><DetailFields row={evidence.data} /></details></div> :
           <Empty>Select a tool result to inspect its evidence.</Empty>}
         <div className="session-history"><h3>Saved conversations</h3>
           {sessions.isPending ? <Loading /> : sessions.isError ? <ErrorState message={sessions.error.message} retry={() => sessions.refetch()} /> :
@@ -199,6 +214,12 @@ export function MonitoringPage() {
   const models = useQuery({ queryKey: ["models"], queryFn: () => api<Row>("/monitoring/models") })
   return <>
     <PageHeader title="Data & Model Monitoring" description="Inspect provenance, validation results and forecast readiness." />
+    <MetricStrip metrics={[
+      { label: "Datasets", value: datasets.data?.items.length ?? null, note: "Registered versions" },
+      { label: "Validation checks", value: Array.isArray(validation.data?.checks) ? validation.data.checks.length : null, note: "Selected dataset" },
+      { label: "Validation", value: validation.data?.validation_status ?? null, note: "Dataset status" },
+      { label: "Model evaluation", value: models.data?.status ?? null, note: "Forecast readiness" },
+    ]} />
     <div className="analysis-grid"><Panel title="Dataset registry" subtitle="Registered versioned sources">
       {datasets.isPending ? <Loading /> : datasets.isError ? <ErrorState message={datasets.error.message} /> :
         <DataTable title="Dataset" rows={datasets.data.items} columns={[{ key: "dataset_version", title: "Version" },

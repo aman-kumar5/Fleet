@@ -8,6 +8,6 @@
 * Route optimization covers one lane and one load using estimated distance and historical cost per kilometre. It does not solve multi-stop vehicle routing.
 * Scenario results use a single paired seed. Production impact is represented by unmet material, and qualified alternatives and confidence intervals are unavailable.
 * The assistant uses a local model to select validated tools. Answers are rendered from deterministic evidence. Simulation requires a separate user action.
-* The responsive frontend follows the written design handoff. Figma access or approved screenshots are pending, so visual parity remains unverified.
-* The production build has large JavaScript chunks, including the lazy-loaded geographic data. Further splitting and map data optimization remain useful for deployment.
+* Phase 6.1 reviewed supplied Figma overview screenshots. Full-resolution frames, mobile designs and interaction-state approval remain pending.
+* Page and chart loading were split in Phase 6.1 and map geometry was reduced. The build no longer reports large chunks. Real-device loading performance remains unbenchmarked.
 * Potential duplicate master identities require human review. The original archive remains unchanged.

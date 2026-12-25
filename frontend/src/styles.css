@@ -224,3 +224,32 @@ tbody tr:hover { background: #f7fafa; }
   .insight-metrics { padding: 0 14px; }
   .insight-note { padding: 12px 14px 16px; }
 }
+
+.brand-mark { color: white; font-size: 21px; font-weight: 700; transform: none; background: #007f82; }
+.nav-index { display: none; }
+@media (min-width: 1280px) {
+  .sidebar:not(.is-collapsed) .nav-link > svg, .drawer-sidebar .nav-link > svg { display: none; }
+  .sidebar:not(.is-collapsed) .nav-index, .drawer-sidebar .nav-index {
+    display: grid; place-items: center; width: 24px; height: 23px; flex-shrink: 0;
+    border-radius: 5px; background: #24434f; color: #b9d0d6; font-size: 10px; font-weight: 600;
+  }
+  .sidebar:not(.is-collapsed) .nav-link.active { background: #00656a; }
+  .sidebar:not(.is-collapsed) .nav-link.active .nav-index { background: #138489; color: white; }
+}
+.metric-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.metric-tile { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 15px 17px;
+  background: white; border: 1px solid var(--border); border-radius: 10px; }
+.metric-tile span, .metric-tile small { color: var(--muted); font-size: 12px; }
+.metric-tile strong { color: var(--text); font-size: 25px; line-height: 1.2; font-weight: 600; letter-spacing: -.8px; overflow-wrap: anywhere; }
+.metric-tile small { font-size: 11px; }
+.ranked-bars { padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+.ranked-bar > div:first-child { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 5px; font-size: 12px; }
+.ranked-bar strong { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.bar-track { height: 7px; border-radius: 8px; background: #e4ebed; overflow: hidden; }
+.bar-track i { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
+@media (max-width: 1000px) { .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  .metric-strip { gap: 8px; }
+  .metric-tile { padding: 12px; }
+  .metric-tile strong { font-size: 21px; }
+}

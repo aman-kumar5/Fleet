@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-The responsive prototype follows this written handoff. The user confirmed desktop design approval and will provide accessible Figma frames or screenshots later. The connected account could not access either file key below, so visual parity remains unverified. See [the implemented design system](DESIGN_SYSTEM.md) for current components and tokens.
+The responsive prototype follows this written handoff. Phase 6.1 reviewed the supplied desktop overview screenshots. The connected account still cannot access the file, and detailed frame and interaction-state parity remain unverified. See [the Phase 6.1 review](PROJECT_STATUS_AND_PLAN_PHASE_6_1.md) and [the implemented design system](DESIGN_SYSTEM.md).
 
 ## Design source
 

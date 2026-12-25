@@ -1,12 +1,14 @@
-import { useState } from "react"
+import { lazy, Suspense, useState } from "react"
 import { Link } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { AlertTriangle, ArrowRight, Boxes, Factory, Layers3, Package, TrendingDown } from "lucide-react"
+import { AlertTriangle, ArrowRight, Boxes, Factory, Package, ShieldAlert, TrendingDown } from "lucide-react"
 import { useDataset } from "../layout"
-import { allRows, api, currency, format, params, type Row } from "../lib/api"
+import { allRows, api, format, params, type Row } from "../lib/api"
 import { Button, ErrorState, Loading, Panel, Provenance, Sheet } from "../components/ui"
-import { CoverChart } from "../components/charts"
 import { DataTable, DetailFields, Status } from "../components/data"
+
+const CoverChart = lazy(() => import("../components/charts").then(m => ({ default: m.CoverChart })))
+const LaneMap = lazy(() => import("../components/lanemap").then(m => ({ default: m.LaneMap })))
 
 type Dashboard = {
   snapshot_date: string; materials: number; suppliers: number; listed_pairs: number
@@ -27,6 +29,8 @@ export function DashboardPage() {
   const { version } = useDataset()
   const dash = useQuery({ queryKey: ["dashboard", version], queryFn: () => api<Dashboard>("/dashboard" + params({ dataset_version: version })) })
   const inventory = useQuery({ queryKey: ["inventory-all", version, 28], queryFn: () => allRows("/inventory", version, { window_days: 28 }) })
+  const lanes = useQuery({ queryKey: ["domain", "/routes", version, {}], queryFn: () => allRows("/routes", version) })
+  const locations = useQuery({ queryKey: ["locations", version], queryFn: () => allRows("/locations", version) })
   const [signal, setSignal] = useState<Row | null>(null)
   const data = dash.data
   const rows = inventory.data?.items ?? []
@@ -37,16 +41,17 @@ export function DashboardPage() {
     </PageHeader>
     {dash.isPending ? <Loading /> : dash.isError ? <ErrorState message={dash.error.message} retry={() => dash.refetch()} /> : data && <>
       <div className="kpi-grid">
-        <Kpi title="Materials monitored" value={format(data.materials)} note="Material snapshots" icon={Boxes} />
-        <Kpi title="Listed suppliers" value={format(data.suppliers)} note={format(data.listed_pairs) + " listed relationships"} icon={Factory} tone="blue" />
+        <Kpi title="Listed materials" value={format(data.materials)} note="Material master" icon={Boxes} />
+        <Kpi title="Single-listed" value={format(data.single_listed_materials)} note="Listed source dependency" icon={Factory} tone="blue" />
         <Kpi title="Low-cover materials" value={format(data.low_cover_materials)} note="Below 10 days · 28-day basis" icon={TrendingDown} tone="amber" />
-        <Kpi title="Inventory value" value={currency(data.inventory_value_inr)} note="On-hand × standard cost" icon={Layers3} />
+        <Kpi title="On-time arrivals" value={data.on_time_receipts_pct == null ? "—" : format(data.on_time_receipts_pct) + "%"} note="Synthetic receipt evidence" icon={ShieldAlert} />
       </div>
       <div className="analysis-grid">
-        <Panel title="Inventory cover distribution" subtitle="Materials by available stock cover · 28-day demand window"
+        <Panel title="Domestic lane view" subtitle="Simulated sites and estimated connections"
           action={<Provenance value="DERIVED" />}>
-          {inventory.isPending ? <Loading /> : inventory.isError ? <ErrorState message={inventory.error.message} retry={() => inventory.refetch()} /> : <CoverChart rows={rows} />}
-          <div className="chart-caption"><span className="legend-dot" /> Material count <span className="caption-divider" /> Cover in calendar days</div>
+          {lanes.isPending || locations.isPending ? <Loading /> : lanes.isError || locations.isError ?
+            <ErrorState message="Lane evidence could not be loaded." retry={() => { lanes.refetch(); locations.refetch() }} /> :
+            <Suspense fallback={<Loading />}><LaneMap routes={lanes.data.items} locations={locations.data.items} /></Suspense>}
         </Panel>
         <Panel title="Priority signals" subtitle="Evidence requiring review" className="signals-panel">
           <div className="signal-list">
@@ -61,6 +66,11 @@ export function DashboardPage() {
           <Link className="panel-link" to="/disruptions">View disruption monitoring <ArrowRight size={15} /></Link>
         </Panel>
       </div>
+      <Panel title="Inventory cover distribution" subtitle="Materials by available stock cover · 28-day demand window" action={<Provenance value="DERIVED" />}>
+        {inventory.isPending ? <Loading /> : inventory.isError ? <ErrorState message={inventory.error.message} retry={() => inventory.refetch()} /> :
+          <Suspense fallback={<Loading />}><CoverChart rows={rows} /></Suspense>}
+        <div className="chart-caption"><span className="legend-dot" /> Material count <span className="caption-divider" /> Cover in calendar days</div>
+      </Panel>
       <Panel title="Materials requiring attention" subtitle="Lowest available cover first"
         action={<Button variant="outline" size="sm" asChild><Link to="/inventory?state=LOW_COVER">View inventory <ArrowRight size={15} /></Link></Button>}>
         <DataTable title="Material" rows={low} initialSort="days_of_cover" columns={[

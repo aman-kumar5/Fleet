@@ -87,8 +87,8 @@ test("map layers and extent controls", async ({ page }) => {
 
 test("supplier coverage and responsive table guidance", async ({ page }, info) => {
   await page.goto("/suppliers")
-  await expect(page.getByRole("heading", { name: "Listed material coverage" })).toBeVisible()
-  await expect(page.locator(".recharts-bar-rectangle").first()).toBeAttached()
+  await expect(page.getByRole("heading", { name: "On-time receipts" })).toBeVisible()
+  await expect(page.locator(".ranked-bar").first()).toBeAttached()
   if (info.project.name === "mobile") {
     await expect(page.getByText("Scroll horizontally to view all columns").first()).toBeVisible()
     await expect(page.getByText("Baseline", { exact: true })).toBeVisible()

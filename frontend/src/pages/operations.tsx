@@ -11,6 +11,8 @@ import { CategoryChart, CoverChart, TrendChart } from "../components/charts"
 const LaneMap = lazy(() => import("../components/lanemap").then(module => ({ default: module.LaneMap })))
 import { PageHeader } from "./dashboard"
 import { DomainInsight } from "../components/domain-insights"
+import { MetricStrip, operationMetrics } from "../components/metric-strip"
+import { RankedBars } from "../components/ranked-bars"
 
 type Definition = { endpoint: string; id: string; fields: [string, string][]; category: string; basis: string }
 const definitions: Record<string, Definition> = {
@@ -26,9 +28,9 @@ const definitions: Record<string, Definition> = {
 }
 const statusKeys = new Set(["status", "cover_state", "dependency_status", "qualification_status", "result"])
 const chartTitles: Record<string, string> = {
-  routes: "Estimated lane map", suppliers: "Listed material coverage", materials: "Inventory cover distribution",
+  routes: "Estimated lane map", suppliers: "On-time receipts", materials: "Inventory value by category",
   inventory: "Inventory cover distribution", procurement: "Purchase orders by status", quality: "Inspections by result",
-  fleet: "Vehicles by class", shipments: "Shipments by status", disruptions: "Signals by type",
+  fleet: "Utilization by vehicle class", shipments: "Shipments by status", disruptions: "Signals by type",
 }
 
 function RecordEvidence({ kind, row }: { kind: string; row: Row }) {
@@ -133,25 +135,30 @@ export function OperationsPage({ kind }: { kind: string }) {
   const categories = [...new Set((result.data?.items ?? []).map(r => String(r[category] ?? "Unknown")))].sort()
   return <>
     <PageHeader title={nav.title} description={nav.description}>
+      {result.data?.snapshot_date && <div className="date-pill">As of <strong>{result.data.snapshot_date}</strong></div>}
       {kind === "inventory" && <select className="control-select" aria-label="Demand window" value={windowDays}
         onChange={e => setWindowDays(e.target.value)}><option value="7">7-day window</option><option value="28">28-day window</option><option value="56">56-day window</option></select>}
-      <Button variant="outline" onClick={() => { setDraftStatus(status); setFilterOpen(true) }}><Filter size={16} /> Filters {status && "· 1"}</Button>
+      <Button onClick={() => { setDraftStatus(status); setFilterOpen(true) }}><Filter size={16} /> Filters {status && "· 1"}</Button>
     </PageHeader>
     {kind === "fleet" && <div className="segmented">{["vehicles","trips"].map(t => <button key={t} className={fleetTab === t ? "selected" : ""}
       onClick={() => { setFleetTab(t); setStatus("") }}>{t === "vehicles" ? "Vehicles" : "Trip history"}</button>)}</div>}
-    {kind === "fleet" && fleetSummary.data?.status === "AVAILABLE" && <Panel title="Fleet summary" subtitle="Simulated recorded trips">
-      <div className="comparison-grid">{[["vehicle_count","Vehicles"],["available_count","Available at snapshot"],
-        ["utilization_pct","Utilization (%)"],["empty_capacity_kg","Empty capacity (kg)"]].map(([key, title]) =>
-        <div className="comparison-card" key={key}><span>{title}</span><strong>{format(fleetSummary.data?.[key])}</strong></div>)}</div>
-    </Panel>}
     {result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} retry={() => result.refetch()} /> : <>
+      {result.data.status !== "NOT_AVAILABLE" && <MetricStrip metrics={operationMetrics(kind, result.data.items)} />}
+      {kind === "fleet" && fleetSummary.data?.status === "AVAILABLE" && <div className="basis-note">
+        Recorded utilization · {format(fleetSummary.data.utilization_pct)}% · Empty capacity {format(fleetSummary.data.empty_capacity_kg)} kg
+      </div>}
       <div className="analysis-grid">
         <Panel title={kind === "fleet" && fleetTab === "trips" ? "Trips by vehicle" : chartTitles[kind]}
-          subtitle={kind === "routes" ? "Simulated locations and estimated connections" : "Record counts · " + result.data.snapshot_date}
+          subtitle={kind === "routes" ? "Simulated locations and estimated connections" :
+            kind === "suppliers" ? "Top five by recorded on-time receipt rate" :
+            kind === "materials" ? "Estimated on-hand value · INR" :
+            kind === "fleet" && fleetTab !== "trips" ? "Mean vehicle utilization · percent" : "Record counts · " + result.data.snapshot_date}
           action={<Provenance value="DERIVED" />}>
           {kind === "routes" ? locations.isPending ? <Loading /> : locations.isError ? <ErrorState message={locations.error.message} /> :
             <Suspense fallback={<Loading />}><LaneMap routes={rows} locations={locations.data?.items ?? []} /></Suspense> :
-            kind === "inventory" || kind === "materials" ? <CoverChart rows={rows} /> : <CategoryChart rows={rows} field={kind === "suppliers" ? "listed_materials" : category} />}
+            kind === "suppliers" || kind === "materials" || (kind === "fleet" && fleetTab !== "trips") ?
+              <RankedBars kind={kind} rows={rows} /> : kind === "inventory" ?
+              <CoverChart rows={rows} /> : <CategoryChart rows={rows} field={category} />}
         </Panel>
         <DomainInsight kind={kind === "fleet" && fleetTab === "trips" ? "fleet-trips" : kind}
           rows={rows} snapshot={result.data.snapshot_date} />
