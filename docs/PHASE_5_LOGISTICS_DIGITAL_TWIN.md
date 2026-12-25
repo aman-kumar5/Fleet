@@ -24,7 +24,7 @@ Results include affected materials, weekly closing-stock series, unmet quantitie
 
 The Python suite passed 45 tests and 11 subtests, with the PostgreSQL test skipped in the ordinary run. The frontend production build passed. Full-size baseline, repeated baseline and combined scenario generation each passed 35 reconciliation checks. Baseline output hashes matched. See [generation report](../reports/generation_reconciliation/v2_4_seed42.json).
 
-The Phase 5 live PostgreSQL isolation test was added but remains unverified because the automatic approval reviewer hit its usage limit before execution. Browser regression testing also remains outstanding for this phase.
+The live PostgreSQL integration test passed, including scenario persistence and inventory isolation. The initial approval attempt hit a usage limit, and a later approved run succeeded. Playwright passed 67 tests and skipped 5 across desktop, tablet and mobile. Live Ollama testing was not enabled.
 
 ## Limitations
 
