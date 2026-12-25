@@ -24,7 +24,7 @@ The screenshots were viewed at approximately 27% zoom. They establish layout and
 
 | Screen | Review outcome |
 |---|---|
-| Executive Dashboard | Added lane map and aligned headline metrics with listed materials, single sourcing, low cover and on-time receipts. Cover distribution remains available below. |
+| Executive Dashboard | Added lane map and aligned headline metrics with listed materials, single sourcing, low cover and on-time receipts. The low-cover table now sits beside a 28-day material demand trend. |
 | Supplier Intelligence | Added headline metrics and ranked on-time receipt bars. |
 | Material Intelligence | Added headline metrics and inventory value by category. |
 | Demand Forecasting | Added demand history and forecast status metrics. Existing evaluated forecast and model results remain available. |

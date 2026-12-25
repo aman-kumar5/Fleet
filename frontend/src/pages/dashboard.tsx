@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query"
 import { AlertTriangle, ArrowRight, Boxes, Factory, Package, ShieldAlert, TrendingDown } from "lucide-react"
 import { useDataset } from "../layout"
 import { allRows, api, format, params, type Row } from "../lib/api"
-import { Button, ErrorState, Loading, Panel, Provenance, Sheet } from "../components/ui"
+import { Button, Empty, ErrorState, Loading, Panel, Provenance, Sheet } from "../components/ui"
 import { DataTable, DetailFields, Status } from "../components/data"
 
-const CoverChart = lazy(() => import("../components/charts").then(m => ({ default: m.CoverChart })))
+const TrendChart = lazy(() => import("../components/charts").then(m => ({ default: m.TrendChart })))
 const LaneMap = lazy(() => import("../components/lanemap").then(m => ({ default: m.LaneMap })))
 
 type Dashboard = {
@@ -35,6 +35,11 @@ export function DashboardPage() {
   const data = dash.data
   const rows = inventory.data?.items ?? []
   const low = rows.filter(r => r.cover_state === "LOW_COVER").sort((a,b) => Number(a.days_of_cover)-Number(b.days_of_cover))
+  const trendMaterial = low[0]
+  const demand = useQuery({ queryKey: ["dashboard-demand", version, trendMaterial?.material_id],
+    enabled: trendMaterial != null,
+    queryFn: () => api<{ history: { date: string; demand_kg: number }[] }>(
+      "/demand/" + trendMaterial?.material_id + params({ dataset_version: version })) })
   return <>
     <PageHeader title="Executive Dashboard" description="Monitor supply-chain health and the signals that need attention.">
       {data && <div className="date-pill">Snapshot <strong>{data.snapshot_date}</strong></div>}
@@ -66,19 +71,24 @@ export function DashboardPage() {
           <Link className="panel-link" to="/disruptions">View disruption monitoring <ArrowRight size={15} /></Link>
         </Panel>
       </div>
-      <Panel title="Inventory cover distribution" subtitle="Materials by available stock cover · 28-day demand window" action={<Provenance value="DERIVED" />}>
-        {inventory.isPending ? <Loading /> : inventory.isError ? <ErrorState message={inventory.error.message} retry={() => inventory.refetch()} /> :
-          <Suspense fallback={<Loading />}><CoverChart rows={rows} /></Suspense>}
-        <div className="chart-caption"><span className="legend-dot" /> Material count <span className="caption-divider" /> Cover in calendar days</div>
-      </Panel>
-      <Panel title="Materials requiring attention" subtitle="Lowest available cover first"
-        action={<Button variant="outline" size="sm" asChild><Link to="/inventory?state=LOW_COVER">View inventory <ArrowRight size={15} /></Link></Button>}>
-        <DataTable title="Material" rows={low} initialSort="days_of_cover" columns={[
-          { key: "description", title: "Material" }, { key: "material_id", title: "Material ID" },
-          { key: "available_kg", title: "Available (kg)" }, { key: "days_of_cover", title: "Cover (days)" },
-          { key: "cover_state", title: "Status", render: v => <Status value={v} /> },
-        ]} />
-      </Panel>
+      <div className="analysis-grid">
+        <Panel title="Low-cover materials" subtitle="Lowest available cover first"
+          action={<Button variant="outline" size="sm" asChild><Link to="/inventory?state=LOW_COVER">View inventory <ArrowRight size={15} /></Link></Button>}>
+          {low.length ? <DataTable title="Material" rows={low.slice(0, 8)} initialSort="days_of_cover" columns={[
+            { key: "description", title: "Material" }, { key: "material_id", title: "Material ID" },
+            { key: "available_kg", title: "Available (kg)" }, { key: "days_of_cover", title: "Cover (days)" },
+            { key: "cover_state", title: "Status", render: v => <Status value={v} /> },
+          ]} /> : <Empty>No low-cover materials in this snapshot.</Empty>}
+        </Panel>
+        <Panel title="Demand trend" subtitle={trendMaterial ?
+          String(trendMaterial.description) + " · Material " + String(trendMaterial.material_id) + " · daily kg" :
+          "No low-cover material selected"} action={<Provenance />}>
+          {!trendMaterial ? <Empty>No demand trend available.</Empty> : demand.isPending ? <Loading /> :
+            demand.isError ? <ErrorState message={demand.error.message} retry={() => demand.refetch()} /> :
+              <Suspense fallback={<Loading />}><TrendChart rows={demand.data.history.slice(-28)}
+                x="date" y="demand_kg" name="Daily demand (kg)" /></Suspense>}
+        </Panel>
+      </div>
       <div className="basis-note"><Package size={15} /> Operational values are synthetic. Master identities and listings are sourced from the supplied workbook.</div>
     </>}
     <Sheet open={!!signal} onOpenChange={open => { if (!open) setSignal(null) }} title="Priority signal" description="Material cover calculation">

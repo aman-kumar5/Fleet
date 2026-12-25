@@ -1,6 +1,6 @@
 # SupplyChainIQ interface system
 
-The implemented system follows the written [design handoff](DESIGN_HANDOFF.md). Approved Figma frames still need to be supplied for visual comparison. The CSS tokens and components below describe the current prototype.
+The implemented system follows the written [design handoff](DESIGN_HANDOFF.md) and has been reviewed against supplied desktop screenshots. Full-resolution Figma frames and mobile references remain unavailable to the connected account. The CSS tokens and components below describe the current prototype.
 
 ## Foundations
 
@@ -24,7 +24,7 @@ Spacing follows a 4 px base with 8, 12, 16, 20, 24 and 30 px increments in the i
 
 | Component | Behavior |
 |---|---|
-| Navigation | Grouped links with icons, active indicator and responsive drawer |
+| Navigation | Numbered desktop links, icon rail at tablet widths, active indicator and mobile drawer |
 | Buttons | Primary, outline, ghost and subtle variants with disabled and focus states |
 | KPI card | Label, value, supporting context and optional icon |
 | Panel | Title, subtitle, optional action and content |
@@ -33,6 +33,8 @@ Spacing follows a 4 px base with 8, 12, 16, 20, 24 and 30 px increments in the i
 | Data table | Search, sorting, pagination, filters and record inspection |
 | Evidence sheet | Modal detail panel with source fields, close control and Escape dismissal |
 | Charts | Responsive plots with labeled units, tooltips and teal primary series |
+| Summary strip | Four evidence-derived measures with source-specific notes |
+| Ranked bars | Compact on-time receipt, inventory value and vehicle utilization summaries |
 | Map | Local geographic boundaries, estimated lanes, site selection, zoom and reset |
 | Assistant | Conversation composer, tool evidence and expandable results |
 

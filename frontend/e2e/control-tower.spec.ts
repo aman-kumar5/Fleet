@@ -38,6 +38,15 @@ test("inventory filters, sorting and record evidence", async ({ page }) => {
   await expect(page.getByRole("table")).toBeVisible()
 })
 
+test("dashboard pairs its low-cover list with scoped demand history", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.getByRole("heading", { name: "Domestic lane view" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Low-cover materials" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Demand trend" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Inventory cover distribution" })).toHaveCount(0)
+  await expect(page.locator(".recharts-line").first()).toBeAttached()
+})
+
 test("material search and linked evidence", async ({ page }) => {
   await page.goto("/materials")
   await page.getByRole("textbox", { name: "Search records" }).fill("1340890")

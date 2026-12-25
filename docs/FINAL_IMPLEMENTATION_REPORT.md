@@ -2,7 +2,7 @@
 
 ## Delivery status
 
-The backend and responsive frontend have been implemented and tested as a prototype. The user approved the desktop design and will provide Figma access or screenshots later. The frontend follows the written handoff, and visual parity remains unverified.
+The database-backed backend and responsive frontend have been implemented and tested as a prototype. Phase 6.1 reviewed supplied desktop overview screenshots and fixed the dashboard's hierarchy. The Figma source remains inaccessible to the connected account, so exact visual parity and mobile reference parity remain unverified.
 
 ## Initial state
 
@@ -24,12 +24,16 @@ Commit `482efb0` contained the frozen baseline, V2 generator, one migration, his
 | Check | Result |
 |---|---|
 | Baseline audit | 32 CSVs, 92 checks, zero failures |
-| Python regression suite | 32 passed, 1 skipped, 7 subtests passed |
+| Python regression suite at original Phase 6 report | 32 passed, 1 skipped, 7 subtests passed |
+| Python regression suite at next-phase audit | 45 passed, 1 skipped, 11 subtests passed |
 | PostgreSQL 16 | Disposable instance, all migrations, historical and V2 ingestion, repeat ingestion, repository queries, constraints and rollback passed |
 | Offline migration SQL | Generated successfully |
 | Qwen tool calling | Live inventory tool call passed |
-| Frontend production build | Passed with large-chunk warnings |
-| Playwright | 60 passed, 3 skipped across desktop, tablet and mobile; separate live Qwen evidence test passed |
+| Frontend production build at original Phase 6 report | Passed with large-chunk warnings |
+| Frontend production build after Phase 6.1 | Passed without large-chunk warning. Entry 407 KB, charts 461 KB, map 265 KB uncompressed. |
+| Playwright at original Phase 6 report | 60 passed, 3 skipped across desktop, tablet and mobile; separate live Qwen evidence test passed |
+| Playwright after Phase 6.1 dashboard correction | 73 passed, 5 skipped across desktop, tablet and mobile |
+| Live Ollama inventory browser evidence | Standalone validation passed. Isolated desktop tool and evidence browser test passed in 38.1 seconds after an earlier transient service-unavailable response. |
 
 The PostgreSQL test took approximately 13 seconds on the final observed run, excluding startup. Full V2 ingestion preserves more than 150,000 artifact rows. This is a local prototype observation, not a throughput benchmark.
 
@@ -59,7 +63,7 @@ Existing API, services, repository, models, ingestion and generator modules were
 
 Supplier qualification is unknown. Prototype score weights, BOM allowances, replacement limits, cost estimates and cover thresholds require domain-owner approval. Historical inbound remains unverified. Simulation uses one paired seed and provides no confidence interval. No live GPS feed or operational order placement is connected.
 
-Figma access was denied for both file keys present in the handoff. The user confirmed design approval and indicated that access or screenshots will be provided. Visual parity has not been verified. The production build also reports large JavaScript chunks.
+The connected Figma integration cannot read the linked source file. The user supplied three desktop overview screenshots. Their first-pass comparison is documented in [FIGMA_VISUAL_REVIEW.md](FIGMA_VISUAL_REVIEW.md). Full-resolution frame and mobile review remain pending. Large chunk warnings were resolved by Phase 6.1 route/chart splitting and lower-resolution map geography. Representative device performance has not been benchmarked.
 
 ## Run commands
 

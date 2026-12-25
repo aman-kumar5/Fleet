@@ -8,7 +8,7 @@ The responsive prototype follows this written handoff. Phase 6.1 reviewed the su
 
 The Figma file [SupplyChainIQ — Control Tower](https://www.figma.com/design/MabiRpGdtNieDkvjLnBYtN) contains the desktop designs, foundations and reusable components. The [Executive Dashboard](https://www.figma.com/design/MabiRpGdtNieDkvjLnBYtN?node-id=6-362) is the primary review screen. The [assistant](https://www.figma.com/design/MabiRpGdtNieDkvjLnBYtN?node-id=7-882) shows the proposed evidence workflow.
 
-The desktop screens use audited snapshot aggregates as of 23 December 2026. Master identities and relationships are real master data. All operational quantities, performance, locations and events are simulated. Models, optimizers and the assistant are proposed workflows and have not been run.
+The desktop screenshots show snapshot-oriented dashboard layouts. Master identities and relationships are supplied master data. Operational quantities, performance, locations and events in the prototype are synthetic. The local assistant has passed an inventory tool-call test. Forecasts and route assignments have limited prototype evaluation and are not operational approvals.
 
 ## Foundations
 
