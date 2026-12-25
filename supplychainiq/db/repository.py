@@ -69,6 +69,11 @@ class SnapshotRepository:
         return self.session.execute(select(MaterialSupplier.material_id, func.count())
                                     .group_by(MaterialSupplier.material_id)).all()
 
+    def unmet_by_material(self, version, start, end):
+        return dict(self.session.execute(select(DemandDaily.material_id, func.sum(DemandDaily.unmet_kg))
+            .where(DemandDaily.dataset_version == version, DemandDaily.date >= start, DemandDaily.date <= end)
+            .group_by(DemandDaily.material_id)).all())
+
     def artifact_rows(self, version: str, table: str):
         return self.session.scalars(select(DatasetArtifact.payload).where(
             DatasetArtifact.dataset_version == version, DatasetArtifact.table_name == table

@@ -7,6 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from supplychainiq.db.ingest_v2 import validate_run
+from supplychainiq.generation.config import GENERATOR_VERSION
 
 
 def main():
@@ -29,7 +30,7 @@ def main():
         sources = results["baseline"]["source_hashes"] == results["combined"]["source_hashes"]
         if not same or not sources:
             raise RuntimeError("Reproducibility verification failed")
-        report = {"generator_version": "2.3.0", "seed": 42, "baseline_repeat_identical": same,
+        report = {"generator_version": GENERATOR_VERSION, "seed": 42, "baseline_repeat_identical": same,
                   "source_hashes_match": sources, "runs": results}
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2), encoding="utf-8")

@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import pandas as pd
-from .config import GenerationConfig, SCENARIOS
+from .config import GenerationConfig, SCENARIOS, GENERATOR_VERSION
 from .simulator import simulate
 from .reconciliation import reconcile
 
@@ -63,7 +63,7 @@ def main():
         frame["dataset_version"] = "v2"
         frame.to_csv(output / f"{name}.csv", index=False)
     metadata = {
-        "dataset_version":"v2", "generator_version":"2.3.0", "seed":config.seed,
+        "dataset_version":"v2", "generator_version":GENERATOR_VERSION, "seed":config.seed,
         "run_id":output.name, "random_input_policy":"SHA256 event-keyed streams, version 1",
         "generated_at_utc":datetime.now(timezone.utc).isoformat(), "configuration":config.as_dict(),
         "source_hashes":{path:digest(SOURCE/path) for path in INPUTS.values()},

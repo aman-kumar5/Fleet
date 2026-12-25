@@ -191,6 +191,26 @@ def trips(ops: Ops, dataset_version: Version = VERSION, q: str = "", descending:
                 q, descending, limit, offset, sort)
 
 
+class FleetSummary(ResponseMetadata):
+    dataset_version: str
+    snapshot_date: date
+    provenance: str = "SYNTHETIC_OPERATIONAL"
+    status: str
+    vehicle_count: int | None
+    available_count: int | None = None
+    trip_count: int | None = None
+    utilization_pct: float | None = None
+    empty_capacity_kg: float | None = None
+    vehicle_classes: list[str] = []
+    basis: str | None = None
+
+
+@router.get("/fleet/summary", response_model=FleetSummary)
+def fleet_summary(ops: Ops, dataset_version: Version = VERSION):
+    _, snapshot = ops.intelligence.snapshot(dataset_version)
+    return {"dataset_version": dataset_version, "snapshot_date": snapshot, **ops.fleet_summary(dataset_version)}
+
+
 @router.get("/fleet/{vehicle_id}", response_model=EvidenceDetail)
 def vehicle(vehicle_id: str, ops: Ops, dataset_version: Version = VERSION):
     return detail(ops, dataset_version, ops.fleet(dataset_version), "vehicle_id", vehicle_id)
@@ -222,11 +242,17 @@ class RouteOptimizationView(ResponseMetadata):
     basis: str | None = None
     provenance: str | None = None
     distance_basis: str | None = None
+    baseline_assignment: dict[str, Any] | None = None
+    constraint_violations: list[dict[str, Any]] | None = None
+    travel_assumptions: dict[str, Any] | None = None
 
 
 @router.get("/routes/optimization", response_model=RouteOptimizationView)
 def route_optimization(ops: Ops, route_id: str, shipment_kg: Annotated[float, Query(gt=0)],
-                       departure_date: date, dataset_version: Version = VERSION):
+                       departure_date: date, dataset_version: Version = VERSION,
+                       deadline_days: Annotated[float | None, Query(ge=0)] = None,
+                       traffic_multiplier: Annotated[float, Query(gt=0, le=10)] = 1,
+                       weather_delay_days: Annotated[float, Query(ge=0, le=30)] = 0):
     routes = ops.table(dataset_version, "routes")
     vehicles = ops.table(dataset_version, "vehicles")
     trips = ops.table(dataset_version, "vehicle_trips")
@@ -236,8 +262,12 @@ def route_optimization(ops: Ops, route_id: str, shipment_kg: Annotated[float, Qu
     route = next((r for r in routes if r["route_id"] == route_id), None)
     if route is None:
         raise HTTPException(404, "Route not found")
-    return {"dataset_version": dataset_version, "route_id": route_id,
-            **optimize_single_lane(route, shipment_kg, departure_date.isoformat(), vehicles, trips)}
+    try:
+        result = optimize_single_lane(route, shipment_kg, departure_date.isoformat(), vehicles, trips,
+                                      deadline_days, traffic_multiplier, weather_delay_days)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"dataset_version": dataset_version, "route_id": route_id, **result}
 
 
 @router.get("/routes/{route_id}", response_model=EvidenceDetail)
@@ -264,7 +294,9 @@ def shipment_events(shipment_id: str, ops: Ops, dataset_version: Version = VERSI
 
 @router.get("/shipments/{shipment_id}", response_model=EvidenceDetail)
 def shipment_detail(shipment_id: str, ops: Ops, dataset_version: Version = VERSION):
-    return detail(ops, dataset_version, ops.shipments(dataset_version), "shipment_id", shipment_id)
+    result = detail(ops, dataset_version, ops.shipments(dataset_version), "shipment_id", shipment_id)
+    result["item"]["tracking"] = ops.shipment_profile(dataset_version, result["item"])
+    return result
 
 
 @router.get("/disruptions", response_model=EvidencePage)
@@ -338,6 +370,7 @@ class ScenarioRequest(BaseModel):
     disruption_days: int = Field(default=14, ge=1, le=90)
     demand_growth: float = Field(default=.18, ge=0, le=1)
     extra_transit_days: int = Field(default=5, ge=1, le=90)
+    capacity_reduction: float = Field(default=.30, ge=0, le=1)
 
 
 class SimulationView(ResponseMetadata):
@@ -352,9 +385,14 @@ class SimulationList(ResponseMetadata):
     items: list[SimulationView]
 
 
-def run_view(row):
+def run_view(row, summary=False):
+    results = row.results
+    if summary:
+        results = {k: v for k, v in results.items() if k != "affected_materials"}
+        for key in ("baseline", "scenario"):
+            results[key] = {k: v for k, v in results[key].items() if k != "materials"}
     return {"run_id": row.run_id, "created_at": row.created_at, "configuration": row.configuration,
-            "source_hashes": row.source_hashes, "results": row.results}
+            "source_hashes": row.source_hashes, "results": results}
 
 
 @router.post("/simulations", response_model=SimulationView)
@@ -372,8 +410,8 @@ def simulate_scenario(request: ScenarioRequest, session: Annotated[Session, Depe
 
 
 @router.get("/simulations", response_model=SimulationList)
-def simulations(session: Annotated[Session, Depends(get_session)]):
-    return {"items": [run_view(row) for row in list_runs(session)]}
+def simulations(session: Annotated[Session, Depends(get_session)], summary: bool = False):
+    return {"items": [run_view(row, summary) for row in list_runs(session)]}
 
 
 @router.get("/simulations/{run_id}", response_model=SimulationView)

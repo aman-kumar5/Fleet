@@ -46,20 +46,34 @@ export function DemandPage() {
   </>
 }
 
-const scenarios = ["SUPPLIER_DISRUPTION","HIGH_DEMAND","TRANSPORT_DISRUPTION","QUALITY_ISSUE","FUEL_COST_INCREASE","COMBINED_DISRUPTION"]
+const scenarios = ["SUPPLIER_DISRUPTION","HIGH_DEMAND","LEAD_TIME_INCREASE","SHIPMENT_DELAY",
+  "QUALITY_ISSUE","CAPACITY_REDUCTION","ALTERNATIVE_SUPPLIER","TRANSPORT_DISRUPTION","FUEL_COST_INCREASE","COMBINED_DISRUPTION"]
+type MaterialSimulation = { material_id: number; inventory_depletion?: Row[] }
 type Run = { run_id: string; created_at: string; configuration: Row; results: {
-  baseline: Row; scenario: Row; delta: Row; assumptions: string[]; uncertainty: string } }
+  baseline: Row; scenario: Row; delta: Row; assumptions: string[]; uncertainty: string; affected_materials?: Row[] } }
 export function SimulationPage() {
   const client = useQueryClient()
   const [scenario, setScenario] = useState(scenarios[0])
   const [seed, setSeed] = useState("42")
   const [days, setDays] = useState("14")
+  const [supplier, setSupplier] = useState("")
+  const [growth, setGrowth] = useState("18")
+  const [transit, setTransit] = useState("5")
+  const [capacity, setCapacity] = useState("30")
+  const [material, setMaterial] = useState("")
   const [result, setResult] = useState<Run | null>(null)
-  const runs = useQuery({ queryKey: ["simulation-runs"], queryFn: () => api<{ items: Run[] }>("/simulations") })
+  const runs = useQuery({ queryKey: ["simulation-runs"], queryFn: () => api<{ items: Run[] }>("/simulations?summary=true") })
+  const loadRun = useMutation({ mutationFn: (id: string) => api<Run>("/simulations/" + id),
+    onSuccess: data => { setResult(data); setMaterial("") } })
   const run = useMutation({ mutationFn: () => api<Run>("/simulations", { method: "POST",
-    body: JSON.stringify({ scenario, seed: Number(seed), disruption_days: Number(days) }) }),
-    onSuccess: data => { setResult(data); client.invalidateQueries({ queryKey: ["simulation-runs"] }) } })
+    body: JSON.stringify({ scenario, seed: Number(seed), disruption_days: Number(days),
+      supplier_id: supplier && ["SUPPLIER_DISRUPTION","SHIPMENT_DELAY","ALTERNATIVE_SUPPLIER"].includes(scenario) ? Number(supplier) : undefined,
+      demand_growth: Number(growth)/100,
+      extra_transit_days: Number(transit), capacity_reduction: Number(capacity)/100 }) }),
+    onSuccess: data => { setResult(data); setMaterial(""); client.invalidateQueries({ queryKey: ["simulation-runs"] }) } })
   const metrics = ["unmet_kg","closing_stock_kg","procurement_cost_inr","transport_cost_inr"]
+  const materials = (result?.results.scenario.materials ?? []) as MaterialSimulation[]
+  const selected = materials.find(m => String(m.material_id) === material) ?? materials[0]
   return <>
     <PageHeader title="Digital Twin" description="Configure a disruption and compare its isolated simulation with the baseline." />
     <div className="analysis-grid"><Panel title="Scenario configuration" subtitle="Prototype assumptions · fixed-seed comparison" action={<Provenance value="SIMULATED_SCENARIO" />}>
@@ -67,19 +81,38 @@ export function SimulationPage() {
         <label>Scenario<select value={scenario} onChange={e => setScenario(e.target.value)}>{scenarios.map(s => <option key={s} value={s}>{format(s)}</option>)}</select></label>
         <div className="form-grid"><label>Random seed<input type="number" required value={seed} onChange={e => setSeed(e.target.value)} /></label>
           <label>Disruption days<input type="number" min="1" max="90" required value={days} onChange={e => setDays(e.target.value)} /></label></div>
+        {["SUPPLIER_DISRUPTION","SHIPMENT_DELAY","ALTERNATIVE_SUPPLIER"].includes(scenario) &&
+          <label>Supplier ID (optional)<input type="number" min="1" value={supplier} onChange={e => setSupplier(e.target.value)} placeholder="Automatic selection" /></label>}
+        {scenario === "HIGH_DEMAND" && <label>Demand increase (%)<input type="number" min="0" max="100" required value={growth} onChange={e => setGrowth(e.target.value)} /></label>}
+        {["LEAD_TIME_INCREASE","SHIPMENT_DELAY","TRANSPORT_DISRUPTION"].includes(scenario) &&
+          <label>Extra days<input type="number" min="1" max="90" required value={transit} onChange={e => setTransit(e.target.value)} /></label>}
+        {scenario === "CAPACITY_REDUCTION" && <label>Fleet reduction (%)<input type="number" min="0" max="100" required value={capacity} onChange={e => setCapacity(e.target.value)} /></label>}
         <Button type="submit" disabled={run.isPending}><Play size={16} /> {run.isPending ? "Running simulation…" : "Run comparison"}</Button>
         {run.isError && <ErrorState message={run.error.message} />}
       </form></Panel>
       <Panel title="Simulation history" subtitle="Isolated saved runs"><div className="signal-list">
         {runs.isPending ? <Loading /> : runs.isError ? <ErrorState message={runs.error.message} /> :
-          runs.data.items.length ? runs.data.items.slice(0, 6).map(r => <button className="signal-item" key={r.run_id} onClick={() => setResult(r)}>
+          runs.data.items.length ? runs.data.items.slice(0, 6).map(r => <button className="signal-item" key={r.run_id} onClick={() => loadRun.mutate(r.run_id)}>
             <span className="signal-icon teal"><FlaskConical size={16} /></span><span><strong>{format(r.configuration.scenario)}</strong>
             <small>Seed {String(r.configuration.seed)} · {r.created_at.slice(0,10)}</small></span></button>) : <Empty>No saved runs.</Empty>}
+        {loadRun.isError && <ErrorState message={loadRun.error.message} />}
       </div></Panel></div>
     {result && <Panel title="Baseline comparison" subtitle={"Run " + result.run_id} action={<Provenance value="SIMULATED_SCENARIO" />}>
       <div className="comparison-grid">{metrics.map(k => <div className="comparison-card" key={k}><span>{format(k)}</span>
         <strong>{format(result.results.scenario[k])}</strong><small>Baseline {format(result.results.baseline[k])}</small>
         <small>Change {format(result.results.delta[k])}</small></div>)}</div>
+      {result.results.scenario.production_pieces_at_risk_proxy != null && <div className="basis-content">
+        <h3>Impact estimates</h3><p>Production pieces at risk (proxy) · {format(result.results.scenario.production_pieces_at_risk_proxy)}</p>
+        <p>Mean estimated shipment delay · {format(result.results.scenario.mean_estimated_delay_days)} days</p>
+      </div>}
+      {!!result.results.affected_materials?.length && <DataTable title="Affected materials" rows={result.results.affected_materials}
+        columns={[{ key: "material_id", title: "Material" }, { key: "unmet_delta_kg", title: "Unmet change (kg)" },
+          { key: "closing_stock_delta_kg", title: "Stock change (kg)" }, { key: "first_shortage_date", title: "First shortage" }]} />}
+      {selected?.inventory_depletion?.length ? <div className="basis-content"><h3>Inventory depletion</h3>
+        <select className="control-select" aria-label="Select simulated material" value={String(selected.material_id)} onChange={e => setMaterial(e.target.value)}>
+          {materials.map(m => <option key={m.material_id} value={m.material_id}>{m.material_id}</option>)}</select>
+        <TrendChart rows={selected.inventory_depletion} x="date" y="on_hand_kg" name="Scenario stock (kg)" />
+      </div> : null}
       <div className="basis-content"><h3>Assumptions</h3>{result.results.assumptions.map(a => <p key={a}>{a}</p>)}
         <p>{result.results.uncertainty}</p></div>
     </Panel>}

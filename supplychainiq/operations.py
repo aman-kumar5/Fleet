@@ -1,8 +1,10 @@
 """Read-only operational views over imported, versioned evidence."""
+from datetime import timedelta
 from .db.ingest import VERSION
 from .optimization import procurement_candidates
 from .scoring import ScoreWeights, supplier_score
 from .supplier_intelligence import qualification_at, supplier_evidence
+from .logistics import fleet_metrics, shipment_tracking
 
 
 class OperationsService:
@@ -107,7 +109,8 @@ class OperationsService:
         if version != VERSION:
             receipts = self.table(version, "receipts")
             by_id = {r["shipment_id"]: r for r in receipts or []}
-            return [{**r, "receipt": by_id.get(r["shipment_id"])} for r in ships]
+            orders = {r["po_id"]: r for r in self.orders(version) or []}
+            return [{**r, "receipt": by_id.get(r["shipment_id"]), "order": orders.get(r["po_id"])} for r in ships]
         receipts = self.table(version, "goods_receipts")
         orders = self.orders(version)
         if receipts is None or orders is None:
@@ -127,40 +130,86 @@ class OperationsService:
     def fleet(self, version):
         vehicles = self.table(version, "vehicles")
         trips = self.table(version, "vehicle_trips")
-        if vehicles is None or trips is None:
+        if trips is None:
             return None
         _, snapshot = self.intelligence.snapshot(version)
-        rows = []
-        for vehicle in vehicles:
-            history = [t for t in trips if t["vehicle_id"] == vehicle["vehicle_id"]]
-            capacity = sum(t["capacity_kg"] for t in history)
-            rows.append({**vehicle, "trip_count": len(history),
-                         "utilization_pct": 100*sum(t["load_kg"] for t in history)/capacity if capacity else None,
-                         "recorded_available_at_snapshot": not any(
-                             t["dispatch_date"] <= snapshot.isoformat() and
-                             (t["return_date"] is None or snapshot.isoformat() < t["return_date"]) for t in history),
-                         "basis": "Historical simulated trip records"})
-        return rows
+        if vehicles is None:
+            vehicles = list({t["vehicle_id"]: {"vehicle_id": t["vehicle_id"], "capacity_kg": t["capacity_kg"],
+                                               "vehicle_type": None} for t in trips}.values())
+        links = self.table(version, "trip_shipments")
+        if links is None and version != VERSION:
+            links = [{"trip_id": t["trip_id"], "shipment_id": t["shipment_id"]}
+                     for t in trips if t.get("shipment_id")]
+        return fleet_metrics(vehicles, trips, self.table(version, "shipments"), links, snapshot)
+
+    def fleet_summary(self, version):
+        vehicles = self.fleet(version)
+        if vehicles is None:
+            return {"status": "NOT_AVAILABLE", "vehicle_count": None}
+        trips = self.table(version, "vehicle_trips")
+        capacity = sum(t["capacity_kg"] for t in trips)
+        load = sum(t["load_kg"] for t in trips)
+        return {"status": "AVAILABLE", "vehicle_count": len(vehicles),
+                "available_count": sum(v["recorded_available_at_snapshot"] for v in vehicles),
+                "trip_count": len(trips), "utilization_pct": 100 * load / capacity if capacity else None,
+                "empty_capacity_kg": capacity - load if capacity else None,
+                "vehicle_classes": sorted({v["vehicle_type"] for v in vehicles if v.get("vehicle_type")}),
+                "basis": "Simulated recorded trips; availability at snapshot"}
+
+    def shipment_profile(self, version, shipment):
+        return shipment_tracking(shipment, self.shipments(version) or [], self.table(version, "returns"),
+                                 self.shipment_events(version, shipment["shipment_id"]))
 
     def disruptions(self, version):
         snapshot, inventory = self.intelligence.inventory(version)
         rows = []
         for event in self.table(version, "disruption_events") or []:
             rows.append({**event, "provenance": "SYNTHETIC_OPERATIONAL", "basis": "Source event",
+                         "explanation": event.get("description") or "Recorded synthetic disruption",
+                         "evidence": [{"type": "disruption_event", "id": event["event_id"]}],
                          "status": "ACTIVE" if event["start_date"] <= snapshot.isoformat() <= event["end_date"]
                          else "HISTORICAL" if event["end_date"] < snapshot.isoformat() else "PLANNED"})
+        counts = dict(self.repo.listed_source_counts())
+        unmet = self.repo.unmet_by_material(version, snapshot - timedelta(days=27), snapshot)
+        terms = self.table(version, "supplier_material_terms")
+        lead = {}
+        for term in terms or []:
+            m, days = term["material_id"], term.get("lead_time_days")
+            if days is not None:
+                lead[m] = min(lead.get(m, days), days)
         for item in inventory:
+            mid = item["material_id"]
+            evidence = [{"type": "material_snapshot", "id": str(mid)}]
             if item["cover_state"] == "LOW_COVER":
                 rows.append({"event_id": f"COVER-{item['material_id']}", "event_type": "LOW_COVER",
                              "material_id": item["material_id"], "status": "DERIVED_ALERT", "provenance": "DERIVED",
                              "basis": "Available stock / 28-day mean demand below prototype 10-day threshold",
-                             "days_of_cover": item["days_of_cover"]})
+                             "days_of_cover": item["days_of_cover"], "evidence": evidence,
+                             "explanation": "Available stock provides less than 10 days of cover."})
+            if unmet.get(mid, 0) > 0:
+                rows.append({"event_id": f"SHORT-{mid}", "event_type": "MATERIAL_SHORTAGE",
+                             "material_id": mid, "unmet_kg": unmet[mid], "status": "DERIVED_ALERT",
+                             "provenance": "DERIVED", "basis": "Recorded unmet demand in the last 28 calendar days",
+                             "explanation": "Recorded requirements exceeded issued quantity.", "evidence": evidence})
+            if counts.get(mid) == 1:
+                rows.append({"event_id": f"SOURCE-{mid}", "event_type": "SINGLE_LISTED_SOURCE",
+                             "material_id": mid, "status": "DERIVED_ALERT", "provenance": "DERIVED",
+                             "basis": "Master listings", "explanation": "Only one supplier is listed; qualification is unknown.",
+                             "evidence": [{"type": "material_supplier_listing", "id": str(mid)}]})
+            if mid in lead and item["days_of_cover"] is not None and item["days_of_cover"] < lead[mid]:
+                rows.append({"event_id": f"LEAD-{mid}", "event_type": "LEAD_TIME_RISK", "material_id": mid,
+                             "status": "DERIVED_ALERT", "provenance": "DERIVED", "days_of_cover": item["days_of_cover"],
+                             "nominal_lead_days": lead[mid], "basis": "Minimum listed nominal lead time",
+                             "explanation": "Available cover is shorter than the minimum unverified listed lead time.",
+                             "evidence": evidence + [{"type": "supplier_material_terms", "id": str(mid)}]})
         for ship in self.table(version, "shipments") or []:
             planned, actual = ship.get("planned_arrival_date"), ship.get("actual_arrival_date")
             if planned and actual and actual > planned:
                 rows.append({"event_id": f"DELAY-{ship['shipment_id']}", "event_type": "SHIPMENT_DELAY",
                              "shipment_id": ship["shipment_id"], "planned_date": planned, "actual_date": actual,
-                             "status": "HISTORICAL", "provenance": "DERIVED", "basis": "Actual arrival after plan"})
+                             "status": "HISTORICAL", "provenance": "DERIVED", "basis": "Actual arrival after plan",
+                             "explanation": "Recorded arrival occurred after the planned date.",
+                             "evidence": [{"type": "shipment", "id": ship["shipment_id"]}]})
         return rows
 
     def recommendation(self, version):

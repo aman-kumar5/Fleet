@@ -38,7 +38,8 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
     distance = routes.set_index("supplier_id").est_road_km.to_dict()
     if any(int(t.supplier_id) not in distance for t in sourcing.values()):
         raise ValueError("Estimated distance required for selected suppliers")
-    selected_supplier = config.supplier_id or int(terms.groupby("supplier_id").size().sort_values(ascending=False).index[0])
+    selected_supplier = (config.supplier_id if config.supplier_id is not None else
+                         int(terms.groupby("supplier_id").size().sort_values(ascending=False).index[0]))
     if selected_supplier not in set(terms.supplier_id):
         raise ValueError("Scenario supplier must be a listed source")
     outage = config.scenario in {"SUPPLIER_DISRUPTION", "COMBINED_DISRUPTION"}
@@ -116,10 +117,14 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
                  "outstanding_kg": quantity-cancelled, "unit_price_inr": float(term.unit_price_inr),
                  "accepted_kg": 0.0, "replacement_dispatched_kg": 0.0,
                  "source_policy": "SIMULATION_LISTED_UNVERIFIED"}
+        if config.scenario == "ALTERNATIVE_SUPPLIER" and sid != int(sourcing[m].supplier_id):
+            order["source_policy"] = "SIMULATION_ALTERNATIVE_UNVERIFIED"
         orders.append(order)
         order_by_id[oid] = order
         inbound[m] += quantity-cancelled
         lead = int(term.lead_time_days)
+        if config.scenario == "LEAD_TIME_INCREASE" and event_start <= day < event_end:
+            lead += config.extra_transit_days
         dispatch = day + timedelta(days=max(1, lead//3))
         remaining = quantity-cancelled
         lots = ([remaining*.6, remaining*.4] if draw(key, "split").random() < config.partial_probability else [remaining])
@@ -211,8 +216,14 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
                 dispatch_queue[event_end].append(sid)
                 event(sid, day, "SUPPLIER_DELAY", sh["qty_kg"])
                 continue
-            free = [v for v in fleet if v["free"] <= day and v["capacity"] >= sh["qty_kg"]]
+            active_fleet = fleet
+            if config.scenario == "CAPACITY_REDUCTION" and event_start <= day < event_end:
+                unavailable = ceil(len(fleet) * config.capacity_reduction)
+                active_fleet = fleet[unavailable:]
+            free = [v for v in active_fleet if v["free"] <= day and v["capacity"] >= sh["qty_kg"]]
             if not free:
+                if len(active_fleet) < len(fleet):
+                    event(sid, day, "CAPACITY_WAIT", sh["qty_kg"])
                 dispatch_queue[day+timedelta(days=1)].append(sid)
                 continue
             vehicle = min(free, key=lambda v: (v["capacity"], v["id"]))
@@ -223,7 +234,10 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
             rain = float(weather_rng.gamma(.8, 18)) if day.month in (6, 7, 8, 9) else float(weather_rng.gamma(.5, 2))
             traffic = float(weather_rng.lognormal(0, .08) * (1 + rain*.004))
             drive = max(1, ceil(km / 350 * traffic))
-            delay = config.extra_transit_days if transport and event_start <= day < event_end else 0
+            delayed = transport or (config.scenario == "SHIPMENT_DELAY" and sh["supplier_id"] == selected_supplier)
+            delay = config.extra_transit_days if delayed and event_start <= day < event_end else 0
+            if delay:
+                event(sid, day, "SIMULATED_TRANSIT_DELAY", sh["qty_kg"])
             arrival = day + timedelta(days=max(drive, sh["lead_days"] - sh["lead_days"]//3) + delay)
             vehicle["free"] = arrival + timedelta(days=drive)
             sh["dispatch_date"], sh["status"] = day.date().isoformat(), "IN_TRANSIT"
@@ -257,6 +271,12 @@ def simulate(config: GenerationConfig, plan: pd.DataFrame, bom: pd.DataFrame,
             future = needs[i+1:min(len(days), i+1+config.target_days), j]
             review = needs[i+1:min(len(days), i+1+config.review_days), j]
             term = sourcing[m]
+            if (config.scenario == "ALTERNATIVE_SUPPLIER" and int(term.supplier_id) == selected_supplier
+                    and event_start <= day < event_end):
+                alternatives = terms[(terms.material_id == m) & (terms.supplier_id != selected_supplier)
+                                     & terms.supplier_id.isin(distance)]
+                if not alternatives.empty:
+                    term = alternatives.sort_values(["lead_time_days", "unit_price_inr", "supplier_id"]).iloc[0]
             position = stock[m] + inbound[m]
             if position < float(review.sum()) and future.sum() > position:
                 place_order(m, day, float(future.sum()-position), term)

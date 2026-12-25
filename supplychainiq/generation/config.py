@@ -2,8 +2,10 @@ from dataclasses import asdict, dataclass
 from datetime import date
 
 
+GENERATOR_VERSION = "2.4.0"
 SCENARIOS = ("BASELINE", "HIGH_DEMAND", "SUPPLIER_DISRUPTION", "TRANSPORT_DISRUPTION",
-             "QUALITY_ISSUE", "FUEL_COST_INCREASE", "COMBINED_DISRUPTION")
+             "QUALITY_ISSUE", "FUEL_COST_INCREASE", "COMBINED_DISRUPTION",
+             "LEAD_TIME_INCREASE", "SHIPMENT_DELAY", "CAPACITY_REDUCTION", "ALTERNATIVE_SUPPLIER")
 
 
 @dataclass(frozen=True)
@@ -28,6 +30,7 @@ class GenerationConfig:
     supplier_id: int | None = None
     max_replacement_attempts: int = 2
     replacement_delay_days: int = 2
+    capacity_reduction: float = .30
 
     def validate(self) -> None:
         if self.scenario not in SCENARIOS:
@@ -36,7 +39,7 @@ class GenerationConfig:
             raise ValueError("End must follow start")
         for name in ("scrap_rate", "rework_rate", "demand_growth", "rejection_rate",
                      "partial_probability", "cancellation_probability", "return_probability",
-                     "delivery_retry_probability"):
+                     "delivery_retry_probability", "capacity_reduction"):
             if not 0 <= getattr(self, name) <= 1:
                 raise ValueError(f"{name} must be between 0 and 1")
         if min(self.review_days, self.target_days, self.disruption_days,

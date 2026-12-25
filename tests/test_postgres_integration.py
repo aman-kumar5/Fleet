@@ -7,17 +7,19 @@ from pathlib import Path
 from alembic import command
 from alembic.config import Config
 import pytest
-from sqlalchemy import create_engine, inspect, insert, select, text
+from sqlalchemy import create_engine, func, inspect, insert, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from supplychainiq.db.ingest import VERSION, ingest
 from supplychainiq.db.ingest_v2 import ingest_v2
 from supplychainiq.db.ingest_evidence import ingest_evidence
-from supplychainiq.db.models import DatasetRecord, Material, SupplierPerformance
+from supplychainiq.db.models import DatasetRecord, InventorySnapshot, Material, SupplierPerformance
 from supplychainiq.db.repository import SnapshotRepository
 from supplychainiq.services import IntelligenceService
 from supplychainiq.operations import OperationsService
+from supplychainiq.generation.config import GENERATOR_VERSION, GenerationConfig
+from supplychainiq.simulations import run_scenario
 
 
 @pytest.mark.skipif(not os.environ.get("SUPPLYCHAINIQ_PG_TEST_URL"), reason="Disposable PostgreSQL not configured")
@@ -95,7 +97,13 @@ def test_postgres_migration_ingestion_and_transactions(monkeypatch, tmp_path):
             assert ingest_v2(session, current_run, "v2-current-integration")["inserted"] > 0
         with Session(engine) as session, session.begin():
             assert ingest_v2(session, current_run, "v2-current-integration")["status"] == "SKIPPED"
-            assert session.get(DatasetRecord, "v2-current-integration").generator_version == "2.3.0"
+            assert session.get(DatasetRecord, "v2-current-integration").generator_version == GENERATOR_VERSION
+            before = session.scalar(select(func.count()).select_from(InventorySnapshot))
+            scenario = run_scenario(session, GenerationConfig(scenario="SHIPMENT_DELAY",
+                                    start="2026-10-01", end="2026-10-12"))
+            assert scenario.results["affected_materials"] is not None
+            assert "production_pieces_at_risk_proxy" in scenario.results["scenario"]
+            assert session.scalar(select(func.count()).select_from(InventorySnapshot)) == before
         with Session(engine) as session:
             with pytest.raises(IntegrityError):
                 with session.begin():

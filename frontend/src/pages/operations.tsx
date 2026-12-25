@@ -31,7 +31,7 @@ function RecordEvidence({ kind, row }: { kind: string; row: Row }) {
   const suffix = params({ dataset_version: version })
   const paths: Record<string, string> = {
     suppliers: "/suppliers/" + id + "/score", materials: "/materials/" + id + "/suppliers",
-    shipments: "/shipments/" + id + "/events",
+    shipments: "/shipments/" + id,
   }
   const result = useQuery({ queryKey: ["record-evidence", kind, id, version], enabled: !!paths[kind],
     queryFn: () => api<Row>(paths[kind] + suffix) })
@@ -39,9 +39,24 @@ function RecordEvidence({ kind, row }: { kind: string; row: Row }) {
   return <div className="detail-extra">
     <h3>{kind === "suppliers" ? "Score evidence" : kind === "materials" ? "Listed sources" : "Event timeline"}</h3>
     {result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} retry={() => result.refetch()} /> :
-      <DetailFields row={result.data} />}
+      kind === "shipments" ? <ShipmentTimeline tracking={(result.data.item as Row | undefined)?.tracking as Row | undefined} /> :
+        <DetailFields row={result.data} />}
     {kind === "materials" && <Button asChild variant="outline"><Link to={"/demand?material=" + id}>Review demand <ArrowRight size={15} /></Link></Button>}
     {kind === "suppliers" && <Provenance value="DERIVED" />}
+  </div>
+}
+
+function ShipmentTimeline({ tracking }: { tracking?: Row }) {
+  if (!tracking) return <Empty>Tracking evidence is unavailable.</Empty>
+  const events = (tracking.timeline ?? []) as Row[]
+  const { timeline: _timeline, ...fields } = tracking
+  return <div className="basis-content">
+    <DetailFields row={fields} />
+    <h3>Recorded event timeline</h3>
+    {events.length ? <div className="signal-list">{events.map((event, index) =>
+      <div className="signal-item" key={index}><span><strong>{format(event.event_type)}</strong>
+        <small>{String(event.event_date ?? "Date unavailable")}</small></span></div>)}</div> :
+      <Empty>No recorded events available.</Empty>}
   </div>
 }
 
@@ -51,13 +66,16 @@ function ScenarioCalculator({ kind, rows }: { kind: string; rows: Row[] }) {
   const [quantity, setQuantity] = useState("1000")
   const [days, setDays] = useState("30")
   const [date, setDate] = useState("2026-12-23")
+  const [traffic, setTraffic] = useState("1")
+  const [weather, setWeather] = useState("0")
   const [request, setRequest] = useState<string | null>(null)
   const result = useQuery({ queryKey: ["calculator", kind, version, request], enabled: !!request,
     queryFn: () => api<Row>((kind === "routes" ? "/routes/optimization" : "/procurement/recommendations") + request) })
   return <Panel title={kind === "routes" ? "Compare lane assignments" : "Review sourcing feasibility"}
     subtitle="Prototype calculation · Human review required" className="calculator-panel">
     <form className="form-grid" onSubmit={e => { e.preventDefault(); setRequest(params(kind === "routes"
-      ? { dataset_version: version, route_id: id, shipment_kg: Number(quantity), departure_date: date }
+      ? { dataset_version: version, route_id: id, shipment_kg: Number(quantity), departure_date: date,
+          deadline_days: Number(days), traffic_multiplier: Number(traffic), weather_delay_days: Number(weather) }
       : { dataset_version: version, material_id: id, required_kg: Number(quantity), deadline_days: Number(days) })) }}>
       <label>{kind === "routes" ? "Lane" : "Material"}<select required value={id} onChange={e => setId(e.target.value)}>
         <option value="">Select record</option>{rows.map(r => { const key = String(r[kind === "routes" ? "route_id" : "material_id"])
@@ -65,6 +83,11 @@ function ScenarioCalculator({ kind, rows }: { kind: string; rows: Row[] }) {
       <label>Quantity (kg)<input type="number" min="0.01" step="any" required value={quantity} onChange={e => setQuantity(e.target.value)} /></label>
       {kind === "routes" ? <label>Departure date<input type="date" required value={date} onChange={e => setDate(e.target.value)} /></label>
         : <label>Deadline (days)<input type="number" min="0" required value={days} onChange={e => setDays(e.target.value)} /></label>}
+      {kind === "routes" && <>
+        <label>Deadline (days)<input type="number" min="0" required value={days} onChange={e => setDays(e.target.value)} /></label>
+        <label>Traffic multiplier<input type="number" min="0.1" max="10" step="any" required value={traffic} onChange={e => setTraffic(e.target.value)} /></label>
+        <label>Weather delay (days)<input type="number" min="0" max="30" step="any" required value={weather} onChange={e => setWeather(e.target.value)} /></label>
+      </>}
       <Button type="submit" disabled={!id}><SlidersHorizontal size={15} /> Calculate</Button>
     </form>
     {request && (result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} /> :
@@ -88,6 +111,8 @@ export function OperationsPage({ kind }: { kind: string }) {
   const result = useQuery({ queryKey: ["domain", endpoint, version, extra], queryFn: () => allRows(endpoint, version, extra) })
   const locations = useQuery({ queryKey: ["locations", version], enabled: kind === "routes",
     queryFn: () => allRows("/locations", version) })
+  const fleetSummary = useQuery({ queryKey: ["fleet-summary", version], enabled: kind === "fleet",
+    queryFn: () => api<Row>("/fleet/summary" + params({ dataset_version: version })) })
   const materialList = useQuery({ queryKey: ["material-select", version], enabled: kind === "procurement",
     queryFn: () => allRows("/materials", version) })
   const rows = useMemo(() => (result.data?.items ?? []).filter(r => !status || String(r[category] ?? "Unknown") === status),
@@ -106,6 +131,11 @@ export function OperationsPage({ kind }: { kind: string }) {
     </PageHeader>
     {kind === "fleet" && <div className="segmented">{["vehicles","trips"].map(t => <button key={t} className={fleetTab === t ? "selected" : ""}
       onClick={() => { setFleetTab(t); setStatus("") }}>{t === "vehicles" ? "Vehicles" : "Trip history"}</button>)}</div>}
+    {kind === "fleet" && fleetSummary.data?.status === "AVAILABLE" && <Panel title="Fleet summary" subtitle="Simulated recorded trips">
+      <div className="comparison-grid">{[["vehicle_count","Vehicles"],["available_count","Available at snapshot"],
+        ["utilization_pct","Utilization (%)"],["empty_capacity_kg","Empty capacity (kg)"]].map(([key, title]) =>
+        <div className="comparison-card" key={key}><span>{title}</span><strong>{format(fleetSummary.data?.[key])}</strong></div>)}</div>
+    </Panel>}
     {result.isPending ? <Loading /> : result.isError ? <ErrorState message={result.error.message} retry={() => result.refetch()} /> : <>
       <div className="analysis-grid">
         <Panel title={kind === "routes" ? "Estimated lane map" : kind === "suppliers" ? "Listed material coverage" : kind === "inventory" || kind === "materials" ? "Inventory cover distribution" : "Evidence distribution"}
